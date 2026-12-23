@@ -86,20 +86,7 @@
         <!-- 1. HOME / TOOLS DASHBOARD -->
         <section id="view-home" class="view-section active">
             <div class="tools-grid">
-                <!-- 1. Edit PDF -->
-                <div class="tool-card tool-card-featured" data-category="pdf" onclick="navigateTo('edit')">
-                    <div class="tool-icon icon-edit">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20h9"></path>
-                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                        </svg>
-                    </div>
-                    <h3>Edit PDF</h3>
-                    <p>Add and edit text, whiteout/erase content, draw, highlight, redact, insert images, and sign directly.</p>
-                    <span class="tool-arrow">Launch Editor &rarr;</span>
-                </div>
-
-                <!-- 2. Merge PDF -->
+                <!-- 1. Merge PDF -->
                 <div class="tool-card" data-category="pdf" onclick="navigateTo('merge')">
                     <div class="tool-icon icon-merge">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -113,7 +100,7 @@
                     <span class="tool-arrow">Launch Tool &rarr;</span>
                 </div>
 
-                <!-- 3. Split PDF -->
+                <!-- 2. Split PDF -->
                 <div class="tool-card" data-category="pdf" onclick="navigateTo('split')">
                     <div class="tool-icon icon-split">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -130,7 +117,7 @@
                     <span class="tool-arrow">Launch Tool &rarr;</span>
                 </div>
 
-                <!-- 4. PDF to Word -->
+                <!-- 3. PDF to Word -->
                 <div class="tool-card" data-category="docs" onclick="navigateTo('pdf-to-word')">
                     <div class="tool-icon icon-convert">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -144,6 +131,19 @@
                     <h3>PDF to Word</h3>
                     <p>Convert PDF documents into editable Microsoft Word (.docx) files directly in your browser.</p>
                     <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 4. Edit PDF -->
+                <div class="tool-card tool-card-featured" data-category="pdf" onclick="navigateTo('edit')">
+                    <div class="tool-icon icon-edit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </div>
+                    <h3>Edit PDF</h3>
+                    <p>Add and edit text, whiteout/erase content, draw, highlight, redact, insert images, and sign directly.</p>
+                    <span class="tool-arrow">Launch Editor &rarr;</span>
                 </div>
 
                 <!-- 5. Rotate PDF -->
