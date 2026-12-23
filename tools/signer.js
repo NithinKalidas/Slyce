@@ -1450,13 +1450,22 @@ function openInlineTextEditor(hitbox) {
 }
 
 function syncEditorTextLayerInteraction() {
+    const canvasEl = document.getElementById("editor-canvas");
     const textLayerEl = document.getElementById("editor-text-layer");
     const hitboxesEl = document.getElementById("editor-hitboxes-layer");
     const isSelectMode = editorCurrentTool === "select";
     const isEditTextMode = editorCurrentTool === "edit-text";
 
+    // In Select and Edit Text modes, let pointer events pass straight through the drawing canvas
+    if (canvasEl) {
+        canvasEl.classList.toggle("canvas-passthrough", isSelectMode || isEditTextMode);
+    }
+
     if (textLayerEl) {
         textLayerEl.classList.toggle("text-layer-disabled", !isSelectMode);
+        textLayerEl.style.pointerEvents = isSelectMode ? "auto" : "none";
+        textLayerEl.style.userSelect = isSelectMode ? "text" : "none";
+        textLayerEl.style.webkitUserSelect = isSelectMode ? "text" : "none";
         if (!isSelectMode && window.getSelection) {
             const sel = window.getSelection();
             if (sel && sel.rangeCount > 0 && textLayerEl.contains(sel.anchorNode)) {
@@ -1467,6 +1476,7 @@ function syncEditorTextLayerInteraction() {
 
     if (hitboxesEl) {
         hitboxesEl.classList.toggle("hitboxes-disabled", !isEditTextMode);
+        hitboxesEl.style.pointerEvents = isEditTextMode ? "auto" : "none";
     }
 
     if (!isEditTextMode) {
@@ -1630,8 +1640,20 @@ function updateSelectedStrokeWidth(val) {
 
 function initEditorCanvasListeners() {
     const canvas = document.getElementById("editor-canvas");
+    const textLayerEl = document.getElementById("editor-text-layer");
     let lastX = 0;
     let lastY = 0;
+
+    // Clicking empty PDF text layer in Select mode clears annotation selection without disrupting native text highlight/copy
+    if (textLayerEl) {
+        textLayerEl.addEventListener("pointerdown", () => {
+            if (editorCurrentTool !== "select" || !editorSelectedId) return;
+            editorSelectedId = null;
+            document.querySelectorAll("#editor-dom-layer .selected").forEach((el) => {
+                el.classList.remove("selected");
+            });
+        });
+    }
 
     function getCanvasPos(e) {
         const rect = canvas.getBoundingClientRect();

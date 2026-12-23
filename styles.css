@@ -709,6 +709,10 @@ body.theme-dark .editor-viewport-container {
     z-index: 10;
 }
 
+.editor-canvas-layer.canvas-passthrough {
+    pointer-events: none;
+}
+
 /* PDF.js Selectable Text Layer Overlay */
 .editor-text-layer {
     position: absolute;
@@ -725,12 +729,15 @@ body.theme-dark .editor-viewport-container {
     user-select: text;
     -webkit-user-select: text;
     cursor: text;
+    touch-action: auto;
 }
 
-.editor-text-layer.text-layer-disabled {
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-select: none;
+.editor-text-layer.text-layer-disabled,
+.editor-text-layer.text-layer-disabled span,
+.editor-text-layer.text-layer-disabled br {
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
     cursor: default;
 }
 
@@ -740,6 +747,9 @@ body.theme-dark .editor-viewport-container {
     position: absolute;
     white-space: pre;
     cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+    pointer-events: auto;
     transform-origin: 0% 0%;
 }
 
@@ -785,8 +795,9 @@ body.theme-dark .editor-viewport-container {
     -webkit-user-select: none;
 }
 
-.editor-hitboxes-layer.hitboxes-disabled {
-    pointer-events: none;
+.editor-hitboxes-layer.hitboxes-disabled,
+.editor-hitboxes-layer.hitboxes-disabled .editor-text-hitbox {
+    pointer-events: none !important;
 }
 
 .editor-text-hitbox {
@@ -796,9 +807,12 @@ body.theme-dark .editor-viewport-container {
     border-radius: 3px;
     background: transparent;
     cursor: text;
-    pointer-events: auto;
     touch-action: manipulation;
     transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.editor-hitboxes-layer:not(.hitboxes-disabled) .editor-text-hitbox {
+    pointer-events: auto;
 }
 
 .editor-hitboxes-layer:not(.hitboxes-disabled) .editor-text-hitbox:hover,
