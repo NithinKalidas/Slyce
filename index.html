@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Slyce">
+    <title>Slyce</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+</head>
+<body class="theme-light" data-palette="indigo">
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand" onclick="navigateTo('home')">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">Slyce</span>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="home" data-cat="all" onclick="filterCategory('all', this)">All Tools</button>
+                <button class="nav-btn" data-cat="pdf" onclick="filterCategory('pdf', this)">PDF</button>
+                <button class="nav-btn" data-cat="images" onclick="filterCategory('images', this)">Images</button>
+                <button class="nav-btn" data-cat="docs" onclick="filterCategory('docs', this)">Docs</button>
+                <span class="nav-divider"></span>
+                <button class="nav-btn" data-tab="merge" onclick="navigateTo('merge')">Merge PDF</button>
+                <button class="nav-btn" data-tab="split" onclick="navigateTo('split')">Split PDF</button>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Color Palette Picker -->
+                <div class="palette-picker" title="Change Theme Accent Color">
+                    <span class="palette-dot dot-indigo active" onclick="setThemePalette('indigo')"></span>
+                    <span class="palette-dot dot-emerald" onclick="setThemePalette('emerald')"></span>
+                    <span class="palette-dot dot-ocean" onclick="setThemePalette('ocean')"></span>
+                    <span class="palette-dot dot-amber" onclick="setThemePalette('amber')"></span>
+                    <span class="palette-dot dot-rose" onclick="setThemePalette('rose')"></span>
+                </div>
+
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        <!-- Tool View Back & Forward Navigation Bar -->
+        <div id="tool-nav-bar" class="tool-nav-bar" style="display:none;">
+            <button type="button" id="btn-tool-back" class="tool-nav-btn" onclick="goBackToAllTools()" title="Back to All Tools">
+                <span>&larr;</span> Back to All Tools
+            </button>
+            <button type="button" id="btn-tool-forward" class="tool-nav-btn" onclick="goForwardInTools()" title="Forward" disabled>
+                Forward <span>&rarr;</span>
+            </button>
+        </div>
+
+        <!-- 1. HOME / TOOLS DASHBOARD -->
+        <section id="view-home" class="view-section active">
+            <div class="tools-grid">
+                <!-- 1. Edit PDF -->
+                <div class="tool-card tool-card-featured" data-category="pdf" onclick="navigateTo('edit')">
+                    <div class="tool-icon icon-edit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </div>
+                    <h3>Edit PDF</h3>
+                    <p>Add and edit text, whiteout/erase content, draw, highlight, redact, insert images, and sign directly.</p>
+                    <span class="tool-arrow">Launch Editor &rarr;</span>
+                </div>
+
+                <!-- 2. Merge PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('merge')">
+                    <div class="tool-icon icon-merge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="2" y="4" width="13" height="13" rx="2"></rect>
+                            <path d="M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9"></path>
+                            <polyline points="7 14 10 11 13 14"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Merge PDF</h3>
+                    <p>Combine multiple documents in any sequence. Reorder cards, rotate pages, and select custom page ranges.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 3. Split PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('split')">
+                    <div class="tool-icon icon-split">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <circle cx="6" cy="14" r="2"></circle>
+                            <circle cx="6" cy="18" r="2"></circle>
+                            <path d="M8 15l4-2"></path>
+                            <path d="M8 17l10-5"></path>
+                        </svg>
+                    </div>
+                    <h3>Split PDF</h3>
+                    <p>Extract visual ranges, split every N pages, or click individual thumbnails to export to separate PDFs or ZIP.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 4. PDF to Word -->
+                <div class="tool-card" data-category="docs" onclick="navigateTo('pdf-to-word')">
+                    <div class="tool-icon icon-convert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <h3>PDF to Word</h3>
+                    <p>Convert PDF documents into editable Microsoft Word (.docx) files directly in your browser.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 5. Rotate PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('rotate')">
+                    <div class="tool-icon icon-organize">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21.5 2v6h-6"></path>
+                            <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                        </svg>
+                    </div>
+                    <h3>Rotate PDF</h3>
+                    <p>Preview pages and rotate them 90° clockwise, 90° counter-clockwise, or 180° individually or all together.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 6. Sign PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('sign')">
+                    <div class="tool-icon icon-watermark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M20 19.5c0 1-1.5 1.5-2 1.5s-2-.5-3.5-1.5-2.5-1-4-1-2.5 1-4 1-2.5-1-3-1.5"></path>
+                            <path d="M14 3l7 7-9 9-4 1 1-4 9-9z"></path>
+                        </svg>
+                    </div>
+                    <h3>Sign PDF</h3>
+                    <p>Create signatures with canvas drawing, cursive font typing, or photo upload, place on any page, and save.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 7. Compare PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('compare')">
+                    <div class="tool-icon icon-flatten">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="2" y="3" width="9" height="18" rx="2"></rect>
+                            <rect x="13" y="3" width="9" height="18" rx="2"></rect>
+                            <line x1="6" y1="8" x2="7" y2="8"></line>
+                            <line x1="17" y1="8" x2="18" y2="8"></line>
+                            <line x1="6" y1="12" x2="8" y2="12"></line>
+                            <line x1="17" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </div>
+                    <h3>Compare PDF</h3>
+                    <p>Compare two PDFs side-by-side, highlight additions, removals, and text differences, and export a comparison report.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 8. Image Converter -->
+                <div class="tool-card" data-category="images" onclick="navigateTo('image-convert')">
+                    <div class="tool-icon icon-convert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Image Converter</h3>
+                    <p>Convert images between JPG, JPEG, PNG, WEBP, and BMP in any direction with custom quality settings.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 9. Compress Image -->
+                <div class="tool-card" data-category="images" onclick="navigateTo('compress-image')">
+                    <div class="tool-icon icon-compress">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polyline points="4 14 10 14 10 20"></polyline>
+                            <polyline points="20 10 14 10 14 4"></polyline>
+                            <line x1="14" y1="10" x2="21" y2="3"></line>
+                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                    </div>
+                    <h3>Compress Image</h3>
+                    <p>Reduce image file size significantly for JPG, PNG, and WEBP while preserving crisp visual quality.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 10. Background Remover -->
+                <div class="tool-card" data-category="images" onclick="navigateTo('remove-bg')">
+                    <div class="tool-icon icon-security">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a10 10 0 0 1 0 20M12 2v20"></path>
+                        </svg>
+                    </div>
+                    <h3>Background Remover</h3>
+                    <p>Extract subjects and automatically remove backgrounds to create transparent PNG graphics instantly.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 11. Compress by Size (PDF) -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('compress')">
+                    <div class="tool-icon icon-compress">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <path d="M15 9l-3 3-3-3"></path>
+                            <path d="M9 15l3-3 3 3"></path>
+                        </svg>
+                    </div>
+                    <h3>Compress by Size</h3>
+                    <p>Target a specific file size (e.g. 500 KB or 2 MB) using dynamic image DPI and JPEG tuning, or choose quality presets.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 12. Zip Converter & Flatten Folder -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('flatten')">
+                    <div class="tool-icon icon-flatten">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            <line x1="8" y1="14" x2="16" y2="14"></line>
+                            <polyline points="12 11 12 17"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Zip Converter</h3>
+                    <p>Flatten folders into ZIP, search across text/code inside ZIP archives, or run Search &amp; Replace with change logs.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 13. Image ⇄ PDF -->
+                <div class="tool-card" data-category="images pdf" onclick="navigateTo('convert')">
+                    <div class="tool-icon icon-convert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Image ⇄ PDF</h3>
+                    <p>Convert PDF pages into high-res PNG/JPG images (ZIP), or combine multiple photos and scans into a clean PDF.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 14. Protect PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('security')">
+                    <div class="tool-icon icon-security">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h3>Protect PDF</h3>
+                    <p>Encrypt PDFs with password protection and custom printing/copying permissions.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 15. Organize Pages -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('organize')">
+                    <div class="tool-icon icon-organize">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </div>
+                    <h3>Organize Pages</h3>
+                    <p>Interactive page manager. Visually reorder pages, rotate individual pages, or delete unwanted pages in seconds.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 16. Watermark PDF -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('watermark')">
+                    <div class="tool-icon icon-watermark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                        </svg>
+                    </div>
+                    <h3>Watermark PDF</h3>
+                    <p>Stamp custom text watermarks with precise opacity, 45° angle, font size, and color customization.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+
+                <!-- 17. Add Page Numbers -->
+                <div class="tool-card" data-category="pdf" onclick="navigateTo('numbers')">
+                    <div class="tool-icon icon-numbers">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="4" y1="9" x2="20" y2="9"></line>
+                            <line x1="4" y1="15" x2="20" y2="15"></line>
+                            <line x1="10" y1="3" x2="8" y2="21"></line>
+                            <line x1="16" y1="3" x2="14" y2="21"></line>
+                        </svg>
+                    </div>
+                    <h3>Add Page Numbers</h3>
+                    <p>Insert page numbers into headers or footers with customizable format ("Page {n} of {total}"), position, and font size.</p>
+                    <span class="tool-arrow">Launch Tool &rarr;</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MERGE PDF VIEW -->
+        <section id="view-merge" class="view-section">
+            <div class="tool-header">
+                <h2>Merge PDF Files</h2>
+                <p>Combine multiple documents into one seamless PDF in your chosen order.</p>
+            </div>
+
+            <div class="upload-dropzone" id="merge-dropzone" onclick="document.getElementById('merge-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <h3>Drop PDF files here or click to browse</h3>
+                <p>Select 2 or more PDF documents to merge</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('merge-file-input').click()">Choose PDF Files</button>
+                <input type="file" id="merge-file-input" multiple accept=".pdf,application/pdf" style="display:none;" onchange="handleMergeFiles(this.files); this.value='';">
+            </div>
+
+            <div id="merge-workspace" class="tool-workspace" style="display:none;">
+                <div class="workspace-toolbar">
+                    <div class="toolbar-stats">
+                        <span id="merge-file-count" class="badge">0 files</span>
+                        <span id="merge-page-count" class="badge badge-light">0 pages total</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('merge-file-input').click()">+ Add Files</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="clearMergeFiles()">Clear All</button>
+                    </div>
+                </div>
+
+                <div id="merge-cards-list" class="cards-grid"></div>
+
+                <div class="action-footer">
+                    <div class="footer-options">
+                        <label for="merge-output-name">Output Name:</label>
+                        <input type="text" id="merge-output-name" placeholder="merged_document.pdf" class="input-text">
+                    </div>
+                    <button type="button" id="btn-do-merge" class="btn btn-primary btn-lg" onclick="executeMerge()">
+                        <span class="btn-text">Merge Documents &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="merge-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 3. SPLIT PDF VIEW -->
+        <section id="view-split" class="view-section">
+            <div class="tool-header">
+                <h2>Split PDF</h2>
+                <p>Separate pages, extract visual ranges, or split at fixed page intervals.</p>
+            </div>
+
+            <div class="upload-dropzone" id="split-dropzone" onclick="document.getElementById('split-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="2" y1="13" x2="22" y2="13"></line>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here or click to browse</h3>
+                <p>Split into individual pages, custom page ranges, or extract selected pages</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('split-file-input').click()">Choose PDF File</button>
+                <input type="file" id="split-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleSplitFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="split-workspace" class="tool-workspace" style="display:none;">
+                <div class="file-summary-card">
+                    <div class="file-summary-info">
+                        <span class="file-summary-title" id="split-filename">Document.pdf</span>
+                        <span class="badge" id="split-total-pages">0 pages</span>
+                        <span class="badge badge-light" id="split-filesize">0 KB</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetSplit()">Change File</button>
+                </div>
+
+                <div class="mode-tabs">
+                    <button type="button" class="mode-tab active" data-mode="all" onclick="setSplitMode('all')">Split All Pages</button>
+                    <button type="button" class="mode-tab" data-mode="ranges" onclick="setSplitMode('ranges')">Custom Ranges</button>
+                    <button type="button" class="mode-tab" data-mode="extract" onclick="setSplitMode('extract')">Extract Pages</button>
+                    <button type="button" class="mode-tab" data-mode="fixed" onclick="setSplitMode('fixed')">Fixed Interval</button>
+                </div>
+
+                <div class="mode-panel" id="split-panel-all">
+                    <p>Every single page will be extracted as a standalone PDF and packaged into a convenient ZIP archive.</p>
+                </div>
+
+                <div class="mode-panel" id="split-panel-ranges" style="display:none;">
+                    <label>Page Ranges (comma separated, e.g. <code>1-3, 4-6, 7-10</code>):</label>
+                    <input type="text" id="split-ranges-input" class="input-text" placeholder="1-3, 4-6, 7-10">
+                    <small>Each range will be saved as an independent PDF file.</small>
+                </div>
+
+                <div class="mode-panel" id="split-panel-extract" style="display:none;">
+                    <div class="extract-controls">
+                        <label>Pages to extract (click thumbnails below or enter e.g. <code>1, 3, 5-8</code>):</label>
+                        <input type="text" id="split-extract-input" class="input-text" placeholder="1, 3, 5" oninput="syncExtractInputToThumbnails()">
+                        <div class="checkbox-row" style="margin-top: 12px;">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="split-merge-extracted" checked>
+                                <span class="checkmark"></span>
+                                Merge all extracted pages into a single PDF
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mode-panel" id="split-panel-fixed" style="display:none;">
+                    <label>Split every N pages:</label>
+                    <div class="number-input-row">
+                        <input type="number" id="split-fixed-interval" class="input-text" value="2" min="1" max="50">
+                        <span>pages per file</span>
+                    </div>
+                </div>
+
+                <div class="thumbnails-container">
+                    <div class="thumbnails-header">
+                        <h4>Page Previews (<span id="split-loaded-thumbs">0</span>)</h4>
+                        <small>Click pages to toggle selection for extraction</small>
+                    </div>
+                    <div id="split-thumbnails-grid" class="thumbnails-grid"></div>
+                </div>
+
+                <div class="action-footer">
+                    <button type="button" id="btn-do-split" class="btn btn-primary btn-lg" onclick="executeSplit()">
+                        <span class="btn-text">Split Document &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="split-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 4. COMPRESS BY SIZE VIEW -->
+        <section id="view-compress" class="view-section">
+            <div class="tool-header">
+                <h2>Compress PDF by Size</h2>
+                <p>Reduce document size down to a specific target (e.g. 500 KB) or choose balanced presets.</p>
+            </div>
+
+            <div class="upload-dropzone" id="compress-dropzone" onclick="document.getElementById('compress-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="4 14 10 14 10 20"></polyline>
+                        <polyline points="20 10 14 10 14 4"></polyline>
+                        <line x1="14" y1="10" x2="21" y2="3"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here or click to browse</h3>
+                <p>Set an exact target file size in KB/MB or select compression presets</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('compress-file-input').click()">Choose PDF File</button>
+                <input type="file" id="compress-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleCompressFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="compress-workspace" class="tool-workspace" style="display:none;">
+                <div class="file-summary-card">
+                    <div class="file-summary-info">
+                        <span class="file-summary-title" id="compress-filename">Document.pdf</span>
+                        <span class="badge badge-primary" id="compress-orig-size">Original: 0 KB</span>
+                        <span class="badge badge-light" id="compress-pages">0 pages</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetCompress()">Change File</button>
+                </div>
+
+                <div class="compression-modes">
+                    <div class="compression-type-toggle">
+                        <button type="button" class="toggle-btn active" id="btn-comp-target" onclick="setCompressType('target_size')">Target Size</button>
+                        <button type="button" class="toggle-btn" id="btn-comp-presets" onclick="setCompressType('presets')">Quality Presets</button>
+                    </div>
+
+                    <div id="panel-comp-target" class="comp-panel active">
+                        <h4>Specify Desired Target Size</h4>
+                        <p class="panel-desc">Adaptive compression dynamically tunes page resolution and JPEG quality to hit your target size.</p>
+
+                        <div class="target-size-control">
+                            <label for="target-size-val">Target Size:</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="target-size-val" class="input-text" value="500" min="10" step="10">
+                                <select id="target-size-unit" class="select-unit">
+                                    <option value="KB" selected>KB</option>
+                                    <option value="MB">MB</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="quick-size-pills">
+                            <span class="pill-label">Quick presets:</span>
+                            <button type="button" class="size-pill" onclick="setTargetSize(250, 'KB')">250 KB</button>
+                            <button type="button" class="size-pill" onclick="setTargetSize(500, 'KB')">500 KB</button>
+                            <button type="button" class="size-pill" onclick="setTargetSize(1, 'MB')">1 MB</button>
+                            <button type="button" class="size-pill" onclick="setTargetSize(2, 'MB')">2 MB</button>
+                            <button type="button" class="size-pill" onclick="setTargetSize(5, 'MB')">5 MB</button>
+                        </div>
+                    </div>
+
+                    <div id="panel-comp-presets" class="comp-panel" style="display:none;">
+                        <h4>Choose Compression Level</h4>
+                        <div class="preset-cards">
+                            <div class="preset-card" onclick="selectPreset('extreme')">
+                                <input type="radio" name="comp-preset" id="preset-extreme" value="extreme">
+                                <div class="preset-content">
+                                    <span class="preset-title">Extreme Compression</span>
+                                    <span class="preset-desc">Maximum reduction. Ideal for strict upload portals or email attachments.</span>
+                                </div>
+                            </div>
+                            <div class="preset-card selected" onclick="selectPreset('recommended')">
+                                <input type="radio" name="comp-preset" id="preset-recommended" value="recommended" checked>
+                                <div class="preset-content">
+                                    <span class="preset-title">Recommended Compression</span>
+                                    <span class="preset-desc">Balanced quality and size reduction. Optimal for most documents.</span>
+                                </div>
+                            </div>
+                            <div class="preset-card" onclick="selectPreset('low')">
+                                <input type="radio" name="comp-preset" id="preset-low" value="low">
+                                <div class="preset-content">
+                                    <span class="preset-title">Less Compression</span>
+                                    <span class="preset-desc">Subtle reduction. Preserves crisp high-resolution images.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="comp-extra-options">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="comp-grayscale">
+                            <span class="checkmark"></span>
+                            Convert PDF to Grayscale (Black &amp; White) to save extra space
+                        </label>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <button type="button" id="btn-do-compress" class="btn btn-primary btn-lg" onclick="executeCompress()">
+                        <span class="btn-text">Compress Document &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="compress-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 5. ZIP CONVERTER & FLATTEN STUDIO -->
+        <section id="view-flatten" class="view-section">
+            <div class="tool-header">
+                <h2>Zip Converter</h2>
+                <p>Flatten nested folders into a ZIP archive, search line-by-line inside ZIP files, or run Search &amp; Replace across archives.</p>
+            </div>
+
+            <div class="flatten-subtabs">
+                <button type="button" class="subtab-btn active" id="btn-subtab-zip-flatten" onclick="setZipSubtab('flatten')">Flatten / Create ZIP</button>
+                <button type="button" class="subtab-btn" id="btn-subtab-zip-search" onclick="setZipSubtab('search')">Search in ZIP</button>
+                <button type="button" class="subtab-btn" id="btn-subtab-zip-replace" onclick="setZipSubtab('replace')">Search &amp; Replace in ZIP</button>
+            </div>
+
+            <!-- Subtab 1: Flatten / Create ZIP -->
+            <div id="subtab-panel-zip-flatten" class="subtab-panel active">
+                <div class="flatten-single-choice">
+                    <div class="input-choice-card">
+                        <h3>Choose Folder</h3>
+                        <p>Select a folder from your device. Slyce will find all PDFs across subdirectories and flatten them into one ZIP.</p>
+                        <div class="folder-picker-box">
+                            <input type="file" id="flatten-folder-input" webkitdirectory directory multiple style="display:none;" onchange="handleBrowserFolderUpload(this.files)">
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('flatten-folder-input').click()">Browse Folder</button>
+                            <span id="folder-upload-info" class="upload-info-text">No folder selected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flatten-options-card">
+                    <h4>Flattening Options</h4>
+
+                    <div class="form-group">
+                        <label>Filename Conflict Resolution:</label>
+                        <select id="flatten-conflict" class="select-unit" style="width: 100%;">
+                            <option value="prefix" selected>Prepend Folder Name (e.g. SubFolder_Invoice.pdf) - Recommended</option>
+                            <option value="numbered">Auto-Number Duplicates (e.g. Invoice (1).pdf)</option>
+                            <option value="overwrite">Overwrite Duplicates</option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-group" style="margin-top: 14px;">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="flatten-merge-all" checked>
+                            <span class="checkmark"></span>
+                            <strong>All-in-One:</strong> Also merge all discovered PDFs into a single combined PDF document
+                        </label>
+                    </div>
+
+                    <div class="action-footer" style="margin-top: 20px;">
+                        <button type="button" id="btn-do-flatten-folder" class="btn btn-primary btn-lg" onclick="executeFlattenFolder()">
+                            <span class="btn-text">Flatten into Single Folder &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="flatten-folder-result" class="result-card" style="display:none;"></div>
+            </div>
+
+            <!-- Subtab 2: Search in ZIP -->
+            <div id="subtab-panel-zip-search" class="subtab-panel" style="display:none;">
+                <div class="upload-dropzone" id="zip-search-dropzone" onclick="document.getElementById('zip-search-file-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <h3>Drop a .ZIP archive here or Click to Browse</h3>
+                    <p>Search line-by-line across text and source code files inside the ZIP (binary files automatically skipped)</p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('zip-search-file-input').click()">Choose ZIP Archive</button>
+                    <input type="file" id="zip-search-file-input" accept=".zip,application/zip" style="display:none;" onchange="handleZipSearchFile(this.files[0]); this.value='';">
+                </div>
+
+                <div id="zip-search-workspace" class="tool-workspace" style="display:none;">
+                    <div class="file-summary-card">
+                        <div class="file-summary-info">
+                            <span class="file-summary-title" id="zip-search-filename">archive.zip</span>
+                            <span class="badge badge-light" id="zip-search-filesize">0 KB</span>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetZipSearch()">Change ZIP</button>
+                    </div>
+
+                    <div class="flatten-options-card">
+                        <h4>Search Options</h4>
+                        <div class="form-group">
+                            <label for="zip-search-term">Search Term:</label>
+                            <input type="text" id="zip-search-term" class="input-text" placeholder="e.g. All Tools" style="width: 100%;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeZipSearch(); }">
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="zip-search-case">
+                                <span class="checkmark"></span>
+                                Case-Sensitive match
+                            </label>
+                        </div>
+
+                        <div class="action-footer" style="margin-top: 20px;">
+                            <button type="button" id="btn-do-zip-search" class="btn btn-primary btn-lg" onclick="executeZipSearch()">
+                                <span class="btn-text">Search in ZIP &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="zip-search-result" class="tool-workspace" style="display:none; margin-top: 24px;"></div>
+            </div>
+
+            <!-- Subtab 3: Search & Replace in ZIP -->
+            <div id="subtab-panel-zip-replace" class="subtab-panel" style="display:none;">
+                <div class="upload-dropzone" id="zip-replace-dropzone" onclick="document.getElementById('zip-replace-file-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </div>
+                    <h3>Drop a .ZIP archive here or Click to Browse</h3>
+                    <p>Replace text across readable files while preserving folder structure, binary files, and generating <code>changes_log.txt</code></p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('zip-replace-file-input').click()">Choose ZIP Archive</button>
+                    <input type="file" id="zip-replace-file-input" accept=".zip,application/zip" style="display:none;" onchange="handleZipReplaceFile(this.files[0]); this.value='';">
+                </div>
+
+                <div id="zip-replace-workspace" class="tool-workspace" style="display:none;">
+                    <div class="file-summary-card">
+                        <div class="file-summary-info">
+                            <span class="file-summary-title" id="zip-replace-filename">archive.zip</span>
+                            <span class="badge badge-light" id="zip-replace-filesize">0 KB</span>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetZipReplace()">Change ZIP</button>
+                    </div>
+
+                    <div class="flatten-options-card">
+                        <h4>Search &amp; Replace Options</h4>
+                        <div class="options-grid" style="margin-bottom: 14px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="zip-replace-search">Search Text:</label>
+                                <input type="text" id="zip-replace-search" class="input-text" placeholder="Text to find..." style="width: 100%;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="zip-replace-with">Replace With:</label>
+                                <input type="text" id="zip-replace-with" class="input-text" placeholder="Replacement text (can be blank)..." style="width: 100%;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeZipReplace(); }">
+                            </div>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="zip-replace-case">
+                                <span class="checkmark"></span>
+                                Case-Sensitive replacement
+                            </label>
+                        </div>
+
+                        <div class="action-footer" style="margin-top: 20px;">
+                            <button type="button" id="btn-do-zip-replace" class="btn btn-primary btn-lg" onclick="executeZipReplace()">
+                                <span class="btn-text">Search &amp; Replace in ZIP &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="zip-replace-result" class="result-card" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 6. IMAGE ⇄ PDF VIEW -->
+        <section id="view-convert" class="view-section">
+            <div class="tool-header">
+                <h2>Image ⇄ PDF Converter</h2>
+                <p>Convert PDF pages to high-resolution images or combine photos into a clean PDF.</p>
+            </div>
+
+            <div class="flatten-subtabs">
+                <button type="button" class="subtab-btn active" id="btn-subtab-pdf-to-img" onclick="setConvertSubtab('pdf-to-img')">PDF to Images</button>
+                <button type="button" class="subtab-btn" id="btn-subtab-img-to-pdf" onclick="setConvertSubtab('img-to-pdf')">Images to PDF</button>
+            </div>
+
+            <!-- PDF to Images -->
+            <div id="subtab-panel-pdf-to-img" class="subtab-panel active">
+                <div class="upload-dropzone" id="pdf-to-img-dropzone" onclick="document.getElementById('pdf-to-img-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Select a PDF to convert into images</h3>
+                    <p>Exports all pages as individual PNG or JPG images in a ZIP archive</p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('pdf-to-img-input').click()">Choose PDF File</button>
+                    <input type="file" id="pdf-to-img-input" accept=".pdf,application/pdf" style="display:none;" onchange="handlePdfToImgFile(this.files[0]); this.value='';">
+                </div>
+
+                <div id="pdf-to-img-workspace" class="tool-workspace" style="display:none;">
+                    <div class="file-summary-card">
+                        <div class="file-summary-info">
+                            <span class="file-summary-title" id="pdf-to-img-name">Document.pdf</span>
+                            <span class="badge" id="pdf-to-img-pages">0 pages</span>
+                            <span class="badge badge-light" id="pdf-to-img-size">0 KB</span>
+                            <span class="badge badge-warning" id="pdf-to-img-locked-badge" style="display:none;">Password Protected</span>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetPdfToImg()">Change File</button>
+                    </div>
+
+                    <!-- Password Prompt for Encrypted PDFs -->
+                    <div id="pdf-to-img-password-card" class="flatten-options-card password-prompt-card" style="display:none; margin-bottom: 18px;">
+                        <div class="password-prompt-header">
+                            <span class="password-prompt-icon">🔒</span>
+                            <div>
+                                <h4>Password Required</h4>
+                                <p>This PDF is password-protected. Enter password to continue</p>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="pdf-to-img-password">Document Password:</label>
+                            <div class="password-input-row">
+                                <input type="password" id="pdf-to-img-password" class="input-text" placeholder="Enter PDF password..." autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executePdfToImg(); }">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="togglePdfToImgPasswordVisibility()" id="btn-toggle-pdf-img-pw" title="Show/Hide Password">Show</button>
+                            </div>
+                            <label class="custom-checkbox" style="margin-top: 10px; margin-bottom: 0;">
+                                <input type="checkbox" id="pdf-to-img-save-log">
+                                <span class="checkmark"></span>
+                                Save password record locally
+                            </label>
+                            <p id="pdf-to-img-pw-error" class="inline-error-msg" style="display:none;"></p>
+                        </div>
+                    </div>
+
+                    <div class="flatten-options-card">
+                        <h4>Image Export Options</h4>
+                        <div class="form-group">
+                            <label>Format:</label>
+                            <select id="pdf-to-img-format" class="select-unit" style="width: 100%;">
+                                <option value="png" selected>PNG (Lossless, sharpest text &amp; graphics)</option>
+                                <option value="jpeg">JPG (Smaller file size, photo optimized)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Resolution (DPI):</label>
+                            <select id="pdf-to-img-dpi" class="select-unit" style="width: 100%;">
+                                <option value="150" selected>150 DPI (Standard High Quality)</option>
+                                <option value="200">200 DPI (Crisp Print Quality)</option>
+                                <option value="300">300 DPI (Ultra HD Resolution)</option>
+                                <option value="96">96 DPI (Web / Fast)</option>
+                            </select>
+                        </div>
+
+                        <div class="action-footer" style="margin-top: 20px;">
+                            <button type="button" id="btn-do-pdf-to-img" class="btn btn-primary btn-lg" onclick="executePdfToImg()">
+                                <span class="btn-text">Convert to Images &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="pdf-to-img-result" class="result-card" style="display:none;"></div>
+            </div>
+
+            <!-- Images to PDF -->
+            <div id="subtab-panel-img-to-pdf" class="subtab-panel" style="display:none;">
+                <div class="upload-dropzone" id="img-to-pdf-dropzone" onclick="document.getElementById('img-to-pdf-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <polyline points="12 18 12 12 15 15"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Select images to combine into a PDF</h3>
+                    <p>Select multiple JPG, PNG, or WebP images</p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('img-to-pdf-input').click()">Choose Images</button>
+                    <input type="file" id="img-to-pdf-input" multiple accept="image/*" style="display:none;" onchange="handleImgToPdfFiles(this.files); this.value='';">
+                </div>
+
+                <div id="img-to-pdf-workspace" class="tool-workspace" style="display:none;">
+                    <div class="workspace-toolbar">
+                        <div class="toolbar-stats">
+                            <span id="img-to-pdf-count" class="badge">0 images</span>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('img-to-pdf-input').click()">+ Add More Images</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="clearImgToPdfFiles()">Clear</button>
+                        </div>
+                    </div>
+
+                    <div id="img-to-pdf-list" class="cards-grid"></div>
+
+                    <div class="flatten-options-card" style="margin-top: 20px;">
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="img-to-pdf-fit-a4">
+                            <span class="checkmark"></span>
+                            Fit all images onto standard A4 page sheets (maintains aspect ratio)
+                        </label>
+                        <div class="action-footer" style="margin-top: 16px;">
+                            <button type="button" id="btn-do-img-to-pdf" class="btn btn-primary btn-lg" onclick="executeImgToPdf()">
+                                <span class="btn-text">Generate PDF &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="img-to-pdf-result" class="result-card" style="display:none;"></div>
+            </div>
+        </section>
+
+        <!-- 7. PROTECT & UNLOCK PDF VIEW -->
+        <section id="view-security" class="view-section">
+            <div class="tool-header">
+                <h2>Protect &amp; Unlock PDF</h2>
+                <p>Encrypt documents with passwords or remove password protection locally.</p>
+            </div>
+
+            <div class="flatten-subtabs">
+                <button type="button" class="subtab-btn active" id="btn-subtab-protect" onclick="setSecuritySubtab('protect')">Protect PDF</button>
+                <button type="button" class="subtab-btn" id="btn-subtab-unlock" onclick="setSecuritySubtab('unlock')">Unlock PDF</button>
+            </div>
+
+            <div id="subtab-panel-protect" class="subtab-panel active">
+                <div class="upload-dropzone" id="protect-dropzone" onclick="document.getElementById('protect-file-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h3>Select PDF to Encrypt with Password</h3>
+                    <p>Restricts opening, copying, and printing directly in your browser</p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('protect-file-input').click()">Choose PDF File</button>
+                    <input type="file" id="protect-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleProtectFile(this.files[0]); this.value='';">
+                </div>
+
+                <div id="protect-workspace" class="tool-workspace" style="display:none;">
+                    <div class="file-summary-card">
+                        <div class="file-summary-info">
+                            <span class="file-summary-title" id="protect-filename">Document.pdf</span>
+                            <span class="badge" id="protect-pages">0 pages</span>
+                            <span class="badge badge-light" id="protect-size">0 KB</span>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetProtect()">Change File</button>
+                    </div>
+
+                    <div class="flatten-options-card">
+                        <h4>Security Credentials</h4>
+                        <div class="form-group">
+                            <label for="protect-password">Set Document Password:</label>
+                            <input type="password" id="protect-password" class="input-text" placeholder="Enter secure password" style="width: 100%;">
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="protect-allow-print" checked>
+                                <span class="checkmark"></span>
+                                Allow document printing
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="protect-allow-copy" checked>
+                                <span class="checkmark"></span>
+                                Allow text and content copying
+                            </label>
+                        </div>
+
+                        <div class="action-footer" style="margin-top: 20px;">
+                            <button type="button" id="btn-do-protect" class="btn btn-primary btn-lg" onclick="executeProtect()">
+                                <span class="btn-text">Encrypt Document &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="protect-result" class="result-card" style="display:none;"></div>
+            </div>
+
+            <div id="subtab-panel-unlock" class="subtab-panel" style="display:none;">
+                <div class="upload-dropzone" id="unlock-dropzone" onclick="document.getElementById('unlock-file-input').click()">
+                    <div class="dropzone-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                        </svg>
+                    </div>
+                    <h3>Select PDF to Unlock</h3>
+                    <p>Removes password protection locally in your browser</p>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('unlock-file-input').click()">Choose PDF File</button>
+                    <input type="file" id="unlock-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleUnlockFile(this.files[0]); this.value='';">
+                </div>
+
+                <div id="unlock-workspace" class="tool-workspace" style="display:none;">
+                    <div class="file-summary-card">
+                        <div class="file-summary-info">
+                            <span class="file-summary-title" id="unlock-filename">Document.pdf</span>
+                            <span class="badge badge-light" id="unlock-size">0 KB</span>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetUnlock()">Change File</button>
+                    </div>
+
+                    <div class="flatten-options-card">
+                        <h4>Enter PDF Password</h4>
+                        <div class="form-group">
+                            <label for="unlock-password">Document Password:</label>
+                            <div class="password-input-row">
+                                <input type="password" id="unlock-password" class="input-text" placeholder="Enter PDF password" autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeUnlock(); }">
+                                <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-unlock-pw" onclick="toggleUnlockPasswordVisibility()">Show</button>
+                            </div>
+                            <p id="unlock-pw-error" class="inline-error-msg" style="display:none;"></p>
+                        </div>
+
+                        <div class="action-footer" style="margin-top: 20px; gap: 16px;">
+                            <label class="custom-checkbox" style="margin-bottom: 0;">
+                                <input type="checkbox" id="unlock-save-log">
+                                <span class="checkmark"></span>
+                                Save password record locally
+                            </label>
+                            <button type="button" id="btn-do-unlock" class="btn btn-primary btn-lg" onclick="executeUnlock()">
+                                <span class="btn-text">Unlock PDF &rarr;</span>
+                                <span class="spinner" style="display:none;"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="unlock-result" class="result-card" style="display:none;"></div>
+            </div>
+
+            <!-- Collapsible Local Saved Log -->
+            <details id="unlock-log-section" class="unlock-log-card">
+                <summary class="unlock-log-summary">
+                    <span id="unlock-log-title">Saved Log</span>
+                </summary>
+                <div class="unlock-log-body">
+                    <div class="unlock-log-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="downloadUnlockLog()">Download Log (.txt)</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="clearUnlockLog()">Clear Log</button>
+                    </div>
+                    <div id="unlock-log-list" class="unlock-log-list"></div>
+                </div>
+            </details>
+        </section>
+
+        <!-- 8. ORGANIZE PAGES VIEW -->
+        <section id="view-organize" class="view-section">
+            <div class="tool-header">
+                <h2>Organize Pages</h2>
+                <p>Reorder pages, rotate individual pages, or delete unwanted pages in your PDF.</p>
+            </div>
+
+            <div class="upload-dropzone" id="organize-dropzone" onclick="document.getElementById('organize-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here to organize pages</h3>
+                <p>Interactive visual page reordering and rotation</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('organize-file-input').click()">Choose PDF File</button>
+                <input type="file" id="organize-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleOrganizeFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="organize-workspace" class="tool-workspace" style="display:none;">
+                <div class="workspace-toolbar">
+                    <div class="toolbar-stats">
+                        <span id="organize-filename" class="badge">Document.pdf</span>
+                        <span id="organize-page-count" class="badge badge-light">0 pages</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="rotateAllOrganizePages()">Rotate All 90°</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetOrganize()">Change File</button>
+                    </div>
+                </div>
+
+                <div id="organize-cards-grid" class="cards-grid"></div>
+
+                <div class="action-footer">
+                    <span>Organized document ready to save</span>
+                    <button type="button" id="btn-do-organize" class="btn btn-primary btn-lg" onclick="executeOrganize()">
+                        <span class="btn-text">Save Organized PDF &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="organize-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 9. WATERMARK PDF VIEW -->
+        <section id="view-watermark" class="view-section">
+            <div class="tool-header">
+                <h2>Watermark PDF</h2>
+                <p>Stamp custom text onto your PDF with full angle, color, and opacity control.</p>
+            </div>
+
+            <div class="upload-dropzone" id="watermark-dropzone" onclick="document.getElementById('watermark-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here to watermark</h3>
+                <p>Add text stamps like CONFIDENTIAL, DRAFT, or custom labels</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('watermark-file-input').click()">Choose PDF File</button>
+                <input type="file" id="watermark-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleWatermarkFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="watermark-workspace" class="tool-workspace" style="display:none;">
+                <div class="file-summary-card">
+                    <div class="file-summary-info">
+                        <span class="file-summary-title" id="watermark-filename">Document.pdf</span>
+                        <span class="badge" id="watermark-pages">0 pages</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetWatermark()">Change File</button>
+                </div>
+
+                <div class="flatten-options-card">
+                    <h4>Watermark Configuration</h4>
+
+                    <div class="form-group">
+                        <label for="watermark-text">Watermark Text:</label>
+                        <input type="text" id="watermark-text" class="input-text" value="CONFIDENTIAL" style="width: 100%;">
+                    </div>
+
+                    <div class="options-grid">
+                        <div class="form-group">
+                            <label for="watermark-angle">Angle:</label>
+                            <select id="watermark-angle" class="select-unit" style="width: 100%;">
+                                <option value="45" selected>45° Diagonal</option>
+                                <option value="0">0° Horizontal</option>
+                                <option value="90">90° Vertical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="watermark-opacity">Opacity (Transparency):</label>
+                            <select id="watermark-opacity" class="select-unit" style="width: 100%;">
+                                <option value="0.15">15% Very Subtle</option>
+                                <option value="0.25" selected>25% Recommended</option>
+                                <option value="0.5">50% Medium</option>
+                                <option value="0.8">80% Bold</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="watermark-color">Color:</label>
+                            <input type="color" id="watermark-color" value="#e5322d" style="width: 100%; height: 42px; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer; padding: 2px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="watermark-pages-range">Pages to Watermark:</label>
+                        <input type="text" id="watermark-pages-range" class="input-text" value="all" placeholder="e.g. all or 1-5" style="width: 100%;">
+                    </div>
+
+                    <div class="action-footer" style="margin-top: 20px;">
+                        <button type="button" id="btn-do-watermark" class="btn btn-primary btn-lg" onclick="executeWatermark()">
+                            <span class="btn-text">Apply Watermark &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="watermark-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 10. ADD PAGE NUMBERS VIEW -->
+        <section id="view-numbers" class="view-section">
+            <div class="tool-header">
+                <h2>Add Page Numbers</h2>
+                <p>Stamp clean page numbers into headers or footers with customizable format and alignment.</p>
+            </div>
+
+            <div class="upload-dropzone" id="numbers-dropzone" onclick="document.getElementById('numbers-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here to add page numbers</h3>
+                <p>Supports formats like Page {n} of {total}, {n}/{total}, or bare numbers</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('numbers-file-input').click()">Choose PDF File</button>
+                <input type="file" id="numbers-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleNumbersFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="numbers-workspace" class="tool-workspace" style="display:none;">
+                <div class="file-summary-card">
+                    <div class="file-summary-info">
+                        <span class="file-summary-title" id="numbers-filename">Document.pdf</span>
+                        <span class="badge" id="numbers-pages">0 pages</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetNumbers()">Change File</button>
+                </div>
+
+                <div class="flatten-options-card">
+                    <h4>Numbering Configuration</h4>
+
+                    <div class="options-grid">
+                        <div class="form-group">
+                            <label for="numbers-format">Format Pattern:</label>
+                            <select id="numbers-format" class="select-unit" style="width: 100%;">
+                                <option value="Page {n} of {total}" selected>Page {n} of {total}</option>
+                                <option value="{n} / {total}">{n} / {total}</option>
+                                <option value="Page {n}">Page {n}</option>
+                                <option value="- {n} -">- {n} -</option>
+                                <option value="{n}">{n}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="numbers-position">Position:</label>
+                            <select id="numbers-position" class="select-unit" style="width: 100%;">
+                                <option value="bottom-center" selected>Bottom Center</option>
+                                <option value="bottom-right">Bottom Right</option>
+                                <option value="bottom-left">Bottom Left</option>
+                                <option value="top-center">Top Center</option>
+                                <option value="top-right">Top Right</option>
+                                <option value="top-left">Top Left</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="options-grid">
+                        <div class="form-group">
+                            <label for="numbers-start-page">Start Numbering From Page:</label>
+                            <input type="number" id="numbers-start-page" class="input-text" value="1" min="1" style="width: 100%;">
+                            <small>Use 2 to skip the cover page</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="numbers-start-number">Initial Counter Value:</label>
+                            <input type="number" id="numbers-start-number" class="input-text" value="1" min="1" style="width: 100%;">
+                        </div>
+                        <div class="form-group">
+                            <label for="numbers-fontsize">Font Size:</label>
+                            <select id="numbers-fontsize" class="select-unit" style="width: 100%;">
+                                <option value="9">9 pt (Small)</option>
+                                <option value="10" selected>10 pt (Standard)</option>
+                                <option value="12">12 pt (Large)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-footer" style="margin-top: 20px;">
+                        <button type="button" id="btn-do-numbers" class="btn btn-primary btn-lg" onclick="executeNumbers()">
+                            <span class="btn-text">Insert Page Numbers &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="numbers-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 11. EDIT PDF -->
+        <section id="view-edit" class="view-section">
+            <div class="tool-header">
+                <h2>Edit PDF Document</h2>
+                <p>Add and edit text, whiteout/erase content, draw, highlight, redact, insert images, and sign directly.</p>
+            </div>
+
+            <div class="upload-dropzone" id="edit-dropzone" onclick="document.getElementById('edit-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here to edit</h3>
+                <p>Add text boxes, whiteout existing text, highlight, draw, and stamp signatures</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('edit-file-input').click()">Choose PDF to Edit</button>
+                <input type="file" id="edit-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleEditPdfFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="edit-workspace" class="tool-workspace editor-workspace-full" style="display:none;">
+                <div class="acrobat-toolbar">
+                    <div class="acrobat-tools-group">
+                        <button type="button" class="acrobat-tool-btn active" data-tool="select" onclick="setEditorTool('select')" title="Select / Move Tool">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 3-7 7-3L3 3z"></path></svg>
+                            <span>Select</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="text" onclick="setEditorTool('text')" title="Add / Edit Text">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+                            <span>Add Text</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="whiteout" onclick="setEditorTool('whiteout')" title="Whiteout / Erase existing content">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.2"></rect><path d="M9 15l6-6"></path></svg>
+                            <span>Whiteout</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="redact" onclick="setEditorTool('redact')" title="Blackout / Redaction">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
+                            <span>Redact</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="highlight" onclick="setEditorTool('highlight')" title="Highlighter">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l4 4-8 8H4v-4l8-8z"></path><path d="M14 4l6 6"></path></svg>
+                            <span>Highlight</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="pen" onclick="setEditorTool('pen')" title="Freehand Drawing Pen">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+                            <span>Draw</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="rect" onclick="setEditorTool('rect')" title="Rectangle Shape">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
+                            <span>Rectangle</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="line" onclick="setEditorTool('line')" title="Draw Line">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"></line></svg>
+                            <span>Line</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" onclick="document.getElementById('editor-img-upload').click()" title="Insert Image / Stamp">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            <span>Image</span>
+                            <input type="file" id="editor-img-upload" accept="image/*" style="display:none;" onchange="handleEditorImageUpload(this.files[0]); this.value='';">
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" onclick="openSignatureModal()" title="Draw or Stamp Signature">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 19.5c0 1-1.5 1.5-2 1.5s-2-.5-3.5-1.5-2.5-1-4-1-2.5 1-4 1-2.5-1-3-1.5"></path><path d="M14 3l7 7-9 9-4 1 1-4 9-9z"></path></svg>
+                            <span>Sign</span>
+                        </button>
+                    </div>
+
+                    <div class="acrobat-actions-group">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="undoEditorAction()" title="Undo last edit">Undo</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="deleteSelectedEditorItem()" title="Delete selected object">Delete</button>
+                        <button type="button" id="btn-save-editor" class="btn btn-primary btn-sm" onclick="saveEditorEdits()">
+                            <span class="btn-text">Save Edited PDF &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="acrobat-properties-bar" id="editor-properties-bar">
+                    <div class="prop-item">
+                        <label>Font:</label>
+                        <select id="edit-font-family" class="prop-select" onchange="updateSelectedTextProp('font', this.value)">
+                            <option value="helv" selected>Helvetica (Standard Clean)</option>
+                            <option value="times">Times New Roman (Serif)</option>
+                            <option value="courier">Courier (Monospace)</option>
+                        </select>
+                    </div>
+                    <div class="prop-item">
+                        <label>Size:</label>
+                        <select id="edit-font-size" class="prop-select" onchange="updateSelectedTextProp('fontsize', this.value)">
+                            <option value="10">10 pt</option>
+                            <option value="12">12 pt</option>
+                            <option value="14" selected>14 pt</option>
+                            <option value="16">16 pt</option>
+                            <option value="18">18 pt</option>
+                            <option value="22">22 pt</option>
+                            <option value="28">28 pt</option>
+                            <option value="36">36 pt</option>
+                            <option value="48">48 pt</option>
+                        </select>
+                    </div>
+                    <div class="prop-item prop-format-toggles">
+                        <button type="button" id="edit-bold-toggle" class="prop-toggle-btn" onclick="toggleSelectedTextFormat('bold')" title="Bold"><strong>B</strong></button>
+                        <button type="button" id="edit-italic-toggle" class="prop-toggle-btn" onclick="toggleSelectedTextFormat('italic')" title="Italic"><em>I</em></button>
+                    </div>
+                    <div class="prop-item">
+                        <label>Color:</label>
+                        <input type="color" id="edit-color-picker" value="#000000" class="prop-color-input" onchange="updateSelectedColor(this.value)">
+                    </div>
+                    <div class="prop-item">
+                        <label>Stroke Width:</label>
+                        <select id="edit-stroke-width" class="prop-select" onchange="updateSelectedStrokeWidth(this.value)">
+                            <option value="1">1 px (Fine)</option>
+                            <option value="2" selected>2 px (Normal)</option>
+                            <option value="4">4 px (Thick)</option>
+                            <option value="8">8 px (Marker)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="editor-viewport-container" id="editor-viewport-container">
+                    <div class="editor-page-wrapper" id="editor-page-wrapper">
+                        <img id="editor-bg-image" class="editor-bg-image" alt="PDF Page">
+                        <canvas id="editor-canvas" class="editor-canvas-layer"></canvas>
+                        <div id="editor-dom-layer" class="editor-dom-layer"></div>
+                    </div>
+                </div>
+
+                <div class="editor-bottom-bar">
+                    <div class="editor-nav-controls">
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-editor-prev-page" onclick="changeEditorPage(-1)">&larr; Previous Page</button>
+                        <span id="editor-page-status" class="editor-page-pill">Page 1 of 1</span>
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-editor-next-page" onclick="changeEditorPage(1)">Next Page &rarr;</button>
+                    </div>
+
+                    <div class="editor-zoom-controls">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="zoomEditor(-0.15)">- Zoom</button>
+                        <span id="editor-zoom-level">100%</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="zoomEditor(0.15)">+ Zoom</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetEditorZoom()">Fit Width</button>
+                    </div>
+
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetEditor()">Change File</button>
+                </div>
+            </div>
+
+            <!-- Signature Drawing Modal (for Edit PDF) -->
+            <div id="signature-modal" class="modal-backdrop" style="display:none;">
+                <div class="modal-dialog">
+                    <div class="modal-header">
+                        <h3>Draw Your Signature</h3>
+                        <button type="button" class="modal-close" onclick="closeSignatureModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Sign with your mouse, trackpad, or finger below:</p>
+                        <canvas id="sig-pad-canvas" class="sig-pad-canvas" width="480" height="180"></canvas>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="clearSignaturePad()">Clear</button>
+                        <button type="button" class="btn btn-primary" onclick="applySignatureToPage()">Stamp on Page</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="edit-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 12. IMAGE CONVERTER VIEW -->
+        <section id="view-image-convert" class="view-section">
+            <div class="tool-header">
+                <h2>Image Converter</h2>
+                <p>Convert images between JPG, JPEG, PNG, WEBP, and BMP in any direction with high visual fidelity.</p>
+            </div>
+
+            <div class="upload-dropzone" id="img-conv-dropzone" onclick="document.getElementById('img-conv-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <h3>Drop images here or click to browse</h3>
+                <p>Convert any combination of JPG, JPEG, PNG, WEBP, and BMP</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('img-conv-file-input').click()">Choose Images</button>
+                <input type="file" id="img-conv-file-input" multiple accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp" style="display:none;" onchange="handleImageConverterFiles(this.files); this.value='';">
+            </div>
+
+            <div id="img-conv-workspace" class="tool-workspace" style="display:none;">
+                <div class="workspace-toolbar">
+                    <div class="toolbar-stats">
+                        <span id="img-conv-count" class="badge">0 images selected</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('img-conv-file-input').click()">+ Add More Images</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="clearImageConverterFiles()">Clear All</button>
+                    </div>
+                </div>
+
+                <div id="img-conv-cards-list" class="cards-grid"></div>
+
+                <div class="flatten-options-card" style="margin-top: 20px;">
+                    <h4>Conversion Settings</h4>
+                    <div class="options-grid">
+                        <div class="form-group">
+                            <label for="img-conv-target-fmt">Convert To (Target Format):</label>
+                            <select id="img-conv-target-fmt" class="select-unit" style="width: 100%;">
+                                <option value="png">PNG (Lossless, sharp graphics &amp; transparency)</option>
+                                <option value="jpg" selected>JPG (Standard photo format, optimized size)</option>
+                                <option value="jpeg">JPEG (Joint Photographic Experts Group)</option>
+                                <option value="webp">WEBP (Modern web format, ultra compact)</option>
+                                <option value="bmp">BMP (Standard Windows Bitmap)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="img-conv-quality">Quality / Compression:</label>
+                            <select id="img-conv-quality" class="select-unit" style="width: 100%;">
+                                <option value="95" selected>95% - High Quality (Recommended)</option>
+                                <option value="100">100% - Maximum Quality</option>
+                                <option value="85">85% - Balanced Quality &amp; Size</option>
+                                <option value="75">75% - Compact File Size</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-footer" style="margin-top: 20px;">
+                        <button type="button" id="btn-do-img-conv" class="btn btn-primary btn-lg" onclick="executeImageConverter()">
+                            <span class="btn-text">Convert Images &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="img-conv-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 13. PDF TO WORD VIEW -->
+        <section id="view-pdf-to-word" class="view-section">
+            <div class="tool-header">
+                <h2>PDF to Word Converter</h2>
+                <p>Convert PDF documents into editable Microsoft Word (.docx) files.</p>
+            </div>
+
+            <div class="upload-dropzone" id="pdf-to-word-dropzone" onclick="document.getElementById('pdf-to-word-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here or click to browse</h3>
+                <p>Converts directly into an editable Microsoft Word .docx document</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('pdf-to-word-file-input').click()">Choose PDF File</button>
+                <input type="file" id="pdf-to-word-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handlePdfToWordFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="pdf-to-word-workspace" class="tool-workspace" style="display:none;">
+                <div class="file-summary-card">
+                    <div class="file-summary-info">
+                        <span class="file-summary-title" id="pdf-to-word-filename">Document.pdf</span>
+                        <span class="badge" id="pdf-to-word-pages">0 pages</span>
+                        <span class="badge badge-light" id="pdf-to-word-size">0 KB</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetPdfToWord()">Change File</button>
+                </div>
+
+                <div class="flatten-options-card">
+                    <h4>Conversion Output Options</h4>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+                        Generates a genuine <strong>.docx</strong> document ready for Microsoft Word, Google Docs, Apple Pages, or LibreOffice.
+                    </p>
+                    <div class="form-group">
+                        <label for="pdf-to-word-outname">Custom Output File Name (optional):</label>
+                        <input type="text" id="pdf-to-word-outname" class="input-text" placeholder="document.docx" style="width: 100%;">
+                    </div>
+
+                    <div class="action-footer" style="margin-top: 20px;">
+                        <button type="button" id="btn-do-pdf-to-word" class="btn btn-primary btn-lg" onclick="executePdfToWord()">
+                            <span class="btn-text">Convert to Word (.docx) &rarr;</span>
+                            <span class="spinner" style="display:none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pdf-to-word-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 14. ROTATE PDF VIEW -->
+        <section id="view-rotate" class="view-section">
+            <div class="tool-header">
+                <h2>Rotate PDF Pages</h2>
+                <p>Preview document pages in real-time, rotate individual pages or the entire document, and download the updated PDF.</p>
+            </div>
+
+            <div class="upload-dropzone" id="rotate-dropzone" onclick="document.getElementById('rotate-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21.5 2v6h-6"></path>
+                        <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here or click to browse</h3>
+                <p>Interactive page preview with individual and bulk rotation controls</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('rotate-file-input').click()">Choose PDF File</button>
+                <input type="file" id="rotate-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleRotateFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="rotate-workspace" class="tool-workspace" style="display:none;">
+                <div class="workspace-toolbar">
+                    <div class="toolbar-stats">
+                        <span id="rotate-filename" class="badge">Document.pdf</span>
+                        <span id="rotate-page-count" class="badge badge-light">0 pages</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="rotateAllPages(90)">↻ Rotate All 90° CW</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="rotateAllPages(-90)">↺ Rotate All 90° CCW</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="rotateAllPages(180)">180° Flip All</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetRotations()">Reset Rotations</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetRotateFile()">Change File</button>
+                    </div>
+                </div>
+
+                <div class="thumbnails-container">
+                    <div class="thumbnails-header">
+                        <h4>Page Previews (<span id="rotate-loaded-count">0</span>)</h4>
+                        <small>Use buttons on each thumbnail to rotate pages independently</small>
+                    </div>
+                    <div id="rotate-thumbnails-grid" class="thumbnails-grid rotate-grid"></div>
+                </div>
+
+                <div class="action-footer">
+                    <span>Rotations apply losslessly without recompression</span>
+                    <button type="button" id="btn-do-rotate" class="btn btn-primary btn-lg" onclick="executeRotatePdf()">
+                        <span class="btn-text">Save Rotated PDF &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="rotate-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 15. SIGN PDF VIEW -->
+        <section id="view-sign" class="view-section">
+            <div class="tool-header">
+                <h2>Sign PDF Document</h2>
+                <p>Draw, type, or upload your signature, position and resize it precisely on any PDF page, and save.</p>
+            </div>
+
+            <div class="upload-dropzone" id="sign-dropzone" onclick="document.getElementById('sign-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M20 19.5c0 1-1.5 1.5-2 1.5s-2-.5-3.5-1.5-2.5-1-4-1-2.5 1-4 1-2.5-1-3-1.5"></path>
+                        <path d="M14 3l7 7-9 9-4 1 1-4 9-9z"></path>
+                    </svg>
+                </div>
+                <h3>Drop a PDF file here or click to browse</h3>
+                <p>Stamp clean, custom signatures directly onto your PDF documents</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('sign-file-input').click()">Choose PDF to Sign</button>
+                <input type="file" id="sign-file-input" accept=".pdf,application/pdf" style="display:none;" onchange="handleSignFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="sign-workspace" class="tool-workspace" style="display:none;">
+                <div class="workspace-toolbar">
+                    <div class="editor-nav-controls">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="changeSignPage(-1)">&larr; Prev Page</button>
+                        <span id="sign-page-status" class="editor-page-pill">Page 1 of 1</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="changeSignPage(1)">Next Page &rarr;</button>
+                    </div>
+
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openSignatureCreationModal()">Create / Choose Signature</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-clear-sig-stamp" onclick="removeSignatureStamp()" style="display:none;">Remove Signature</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetSignTool()">Change File</button>
+                    </div>
+                </div>
+
+                <div class="sign-viewport-wrapper">
+                    <div class="sign-stage" id="sign-stage">
+                        <img id="sign-bg-image" class="sign-bg-image" alt="PDF Page">
+                        <div id="sign-stamp-element" class="sign-stamp-element" style="display:none;">
+                            <img id="sign-stamp-img" class="sign-stamp-img" alt="Signature">
+                            <div class="sign-stamp-handle" title="Drag corner to resize"></div>
+                            <button type="button" class="sign-stamp-del" onclick="removeSignatureStamp()" title="Delete">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sign-hint-bar">
+                    <span>Drag the signature box to reposition it on the page. Drag the bottom-right corner to resize.</span>
+                </div>
+
+                <div class="action-footer">
+                    <button type="button" id="btn-do-sign" class="btn btn-primary btn-lg" onclick="executeSignPdf()">
+                        <span class="btn-text">Sign &amp; Download PDF &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="sign-result" class="result-card" style="display:none;"></div>
+
+            <!-- Signature Creation Modal -->
+            <div id="sign-creation-modal" class="modal-backdrop" style="display:none;">
+                <div class="modal-dialog modal-dialog-lg">
+                    <div class="modal-header">
+                        <h3>Create Your Signature</h3>
+                        <button type="button" class="modal-close" onclick="closeSignatureCreationModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="sign-tabs">
+                            <button type="button" class="sign-tab active" data-tab="draw" onclick="setSignTab('draw')">Draw</button>
+                            <button type="button" class="sign-tab" data-tab="type" onclick="setSignTab('type')">Type</button>
+                            <button type="button" class="sign-tab" data-tab="upload" onclick="setSignTab('upload')">Upload Image</button>
+                        </div>
+
+                        <!-- 1. DRAW TAB -->
+                        <div id="sign-tab-draw" class="sign-tab-content active">
+                            <p class="modal-desc">Use your mouse, trackpad, or finger to draw your signature:</p>
+                            <div class="sig-canvas-container">
+                                <canvas id="sign-draw-canvas" width="540" height="170" class="sig-pad-canvas"></canvas>
+                            </div>
+                            <div class="sig-controls-row">
+                                <div class="sig-color-options">
+                                    <span class="sig-color-label">Ink Color:</span>
+                                    <button type="button" class="sig-color-btn active" style="background:#000000;" onclick="setSignInkColor('#000000')" title="Black"></button>
+                                    <button type="button" class="sig-color-btn" style="background:#0b3b95;" onclick="setSignInkColor('#0b3b95')" title="Blue"></button>
+                                    <button type="button" class="sig-color-btn" style="background:#b91c1c;" onclick="setSignInkColor('#b91c1c')" title="Red"></button>
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="clearSignDrawCanvas()">Clear Canvas</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. TYPE TAB -->
+                        <div id="sign-tab-type" class="sign-tab-content" style="display:none;">
+                            <p class="modal-desc">Type your name and choose a signature style:</p>
+                            <div class="form-group">
+                                <input type="text" id="sign-type-input" class="input-text" placeholder="Type your name (e.g. John Doe)" oninput="updateTypedSignaturePreview()" style="width:100%; font-size:16px;">
+                            </div>
+                            <div class="sig-font-choices">
+                                <div class="sig-font-item active" data-font="'Segoe Script', 'Brush Script MT', cursive" onclick="setSignFont(this, '\'Segoe Script\', \'Brush Script MT\', cursive')">
+                                    <span class="font-preview" style="font-family:'Segoe Script', 'Brush Script MT', cursive;">John Doe</span>
+                                    <span class="font-name">Classic Script</span>
+                                </div>
+                                <div class="sig-font-item" data-font="'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive" onclick="setSignFont(this, '\'Snell Roundhand\', \'Apple Chancery\', \'Brush Script MT\', cursive')">
+                                    <span class="font-preview" style="font-family:'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive;">John Doe</span>
+                                    <span class="font-name">Calligraphy</span>
+                                </div>
+                                <div class="sig-font-item" data-font="'Bradley Hand', 'Comic Sans MS', cursive" onclick="setSignFont(this, '\'Bradley Hand\', \'Comic Sans MS\', cursive')">
+                                    <span class="font-preview" style="font-family:'Bradley Hand', 'Comic Sans MS', cursive;">John Doe</span>
+                                    <span class="font-name">Handwritten</span>
+                                </div>
+                                <div class="sig-font-item" data-font="Georgia, 'Times New Roman', serif" onclick="setSignFont(this, 'italic Georgia, \'Times New Roman\', serif')">
+                                    <span class="font-preview" style="font-family:Georgia, 'Times New Roman', serif; font-style:italic;">John Doe</span>
+                                    <span class="font-name">Formal Serif</span>
+                                </div>
+                            </div>
+                            <div class="sig-controls-row" style="margin-top:12px;">
+                                <div class="sig-color-options">
+                                    <span class="sig-color-label">Ink Color:</span>
+                                    <button type="button" class="sig-type-color-btn active" style="background:#000000;" onclick="setSignTypeColor('#000000')" title="Black"></button>
+                                    <button type="button" class="sig-type-color-btn" style="background:#0b3b95;" onclick="setSignTypeColor('#0b3b95')" title="Blue"></button>
+                                    <button type="button" class="sig-type-color-btn" style="background:#b91c1c;" onclick="setSignTypeColor('#b91c1c')" title="Red"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. UPLOAD TAB -->
+                        <div id="sign-tab-upload" class="sign-tab-content" style="display:none;">
+                            <p class="modal-desc">Upload an image of your signature (PNG or JPG):</p>
+                            <div class="upload-dropzone upload-dropzone-sm" onclick="document.getElementById('sign-upload-input').click()">
+                                <span>Click to choose signature image file</span>
+                                <input type="file" id="sign-upload-input" accept="image/*" style="display:none;" onchange="handleSignatureImageUpload(this.files[0]); this.value='';">
+                            </div>
+                            <div id="sign-upload-preview-box" class="sig-upload-preview" style="display:none;">
+                                <img id="sign-upload-preview-img" alt="Uploaded Signature Preview">
+                                <label class="custom-checkbox" style="margin-top:10px;">
+                                    <input type="checkbox" id="sign-upload-transparency" checked onchange="toggleSignUploadTransparency()">
+                                    <span class="checkmark"></span>
+                                    Auto-remove white background (transparent ink stamp)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeSignatureCreationModal()">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="applySignatureToStage()">Use This Signature</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 16. COMPARE PDF VIEW -->
+        <section id="view-compare" class="view-section">
+            <div class="tool-header">
+                <h2>Compare PDF Documents</h2>
+                <p>Select two PDF documents side-by-side to highlight text changes, additions, deletions, and export a comparison report.</p>
+            </div>
+
+            <div class="compare-upload-grid">
+                <div class="compare-box">
+                    <div class="compare-box-header">
+                        <span class="compare-tag tag-a">Document A</span>
+                        <h4>Original Document</h4>
+                    </div>
+                    <div class="upload-dropzone upload-dropzone-box" id="compare-dropzone-a" onclick="document.getElementById('compare-file-a').click()">
+                        <div class="dropzone-icon dropzone-icon-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        </div>
+                        <h4 id="compare-label-a">Choose First PDF</h4>
+                        <p id="compare-sub-a">Original version</p>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('compare-file-a').click()">Browse Document A</button>
+                        <input type="file" id="compare-file-a" accept=".pdf,application/pdf" style="display:none;" onchange="handleCompareFileA(this.files[0]); this.value='';">
+                    </div>
+                </div>
+
+                <div class="compare-box">
+                    <div class="compare-box-header">
+                        <span class="compare-tag tag-b">Document B</span>
+                        <h4>Modified Document</h4>
+                    </div>
+                    <div class="upload-dropzone upload-dropzone-box" id="compare-dropzone-b" onclick="document.getElementById('compare-file-b').click()">
+                        <div class="dropzone-icon dropzone-icon-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        </div>
+                        <h4 id="compare-label-b">Choose Second PDF</h4>
+                        <p id="compare-sub-b">Modified version</p>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('compare-file-b').click()">Browse Document B</button>
+                        <input type="file" id="compare-file-b" accept=".pdf,application/pdf" style="display:none;" onchange="handleCompareFileB(this.files[0]); this.value='';">
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-footer" id="compare-trigger-row" style="margin-top: 24px; justify-content: center; display: none;">
+                <button type="button" id="btn-do-compare" class="btn btn-primary btn-lg" onclick="executeComparePdfs()">
+                    <span class="btn-text">Compare Documents &rarr;</span>
+                    <span class="spinner" style="display:none;"></span>
+                </button>
+            </div>
+
+            <div id="compare-workspace" class="tool-workspace" style="display:none; margin-top: 28px;">
+                <div class="compare-metrics-bar">
+                    <div class="metric-card">
+                        <span class="metric-title">Similarity Match</span>
+                        <span class="metric-val" id="metric-similarity">0%</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Identical Pages</span>
+                        <span class="metric-val" id="metric-identical">0 / 0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Modified Pages</span>
+                        <span class="metric-val" id="metric-modified">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Added Words</span>
+                        <span class="metric-val val-green" id="metric-added">+0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Deleted Words</span>
+                        <span class="metric-val val-red" id="metric-deleted">-0</span>
+                    </div>
+                </div>
+
+                <div class="diff-viewer-card">
+                    <div class="diff-viewer-header">
+                        <div class="diff-page-select-row">
+                            <label for="compare-page-select">Inspect Page:</label>
+                            <select id="compare-page-select" class="select-unit" onchange="renderSelectedPageDiff(this.value)"></select>
+                            <span id="compare-page-badge" class="badge">Match</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-download-diff-report" onclick="downloadCompareReport()">
+                            Download Comparison PDF Report
+                        </button>
+                    </div>
+
+                    <div class="diff-lines-container" id="diff-lines-container"></div>
+                </div>
+            </div>
+
+            <div id="compare-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 17. COMPRESS IMAGE TOOL -->
+        <section id="view-compress-image" class="view-section">
+            <div class="tool-header">
+                <h2>Compress Image</h2>
+                <p>Reduce image file size significantly for JPG, PNG, and WEBP while preserving crisp visual quality.</p>
+            </div>
+
+            <div class="upload-dropzone" id="compress-img-dropzone" onclick="document.getElementById('compress-img-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="4 14 10 14 10 20"></polyline>
+                        <polyline points="20 10 14 10 14 4"></polyline>
+                        <line x1="14" y1="10" x2="21" y2="3"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </div>
+                <h3>Drop an Image here or Click to Browse</h3>
+                <p>Supports JPG, JPEG, PNG, WEBP</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('compress-img-file-input').click()">Choose Image</button>
+                <input type="file" id="compress-img-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" style="display:none;" onchange="handleCompressImageFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="compress-img-workspace" class="tool-workspace" style="display:none;">
+                <div class="options-grid">
+                    <div class="card" style="display: flex; gap: 16px; align-items: center;">
+                        <img id="compress-img-preview" src="" alt="Selected image" style="max-width: 140px; max-height: 120px; border-radius: 8px; object-fit: contain; background: var(--bg-card-hover); border: 1px solid var(--border-color);" />
+                        <div style="flex: 1;">
+                            <h4 id="compress-img-name" style="margin-bottom: 4px; word-break: break-all;">image.jpg</h4>
+                            <p id="compress-img-orig-size" style="color: var(--text-muted); font-size: 13px;">Original size: 0 KB</p>
+                            <p id="compress-img-dimensions" style="color: var(--text-muted); font-size: 13px;">Dimensions: -</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="margin-bottom: 12px;">Compression Level</h4>
+                        <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm compress-img-preset active" onclick="setCompressImageQuality(80, this)">Recommended (80%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm compress-img-preset" onclick="setCompressImageQuality(60, this)">High Compression (60%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm compress-img-preset" onclick="setCompressImageQuality(90, this)">Maximum Quality (90%)</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="compress-img-quality-slider">Quality Slider: <strong id="compress-img-quality-val">80%</strong></label>
+                            <input type="range" id="compress-img-quality-slider" min="15" max="95" value="80" style="width: 100%;" oninput="updateCompressImageQualitySlider(this.value)">
+                        </div>
+
+                        <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+                            <label for="compress-img-target-kb">Optional Target Size (KB):</label>
+                            <input type="number" id="compress-img-target-kb" class="input-text" style="width: 100%;" placeholder="e.g. 200 (leave blank for standard quality)" min="10">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-footer" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-outline" onclick="resetCompressImage()">Change Image</button>
+                    <button type="button" id="btn-do-compress-img" class="btn btn-primary btn-lg" onclick="executeCompressImage()">
+                        <span class="btn-text">Compress Image Now &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="compress-img-result" class="result-card" style="display:none;"></div>
+        </section>
+
+        <!-- 18. BACKGROUND REMOVER TOOL -->
+        <section id="view-remove-bg" class="view-section">
+            <div class="tool-header">
+                <h2>Background Remover</h2>
+                <p>Extract subjects and automatically remove backgrounds to create transparent PNG graphics.</p>
+            </div>
+
+            <div class="upload-dropzone" id="remove-bg-dropzone" onclick="document.getElementById('remove-bg-file-input').click()">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a10 10 0 0 1 0 20M12 2v20"></path>
+                    </svg>
+                </div>
+                <h3>Drop an Image here or Click to Browse</h3>
+                <p>Supports JPG, JPEG, PNG, WEBP</p>
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('remove-bg-file-input').click()">Choose Image</button>
+                <input type="file" id="remove-bg-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" style="display:none;" onchange="handleRemoveBgFile(this.files[0]); this.value='';">
+            </div>
+
+            <div id="remove-bg-workspace" class="tool-workspace" style="display:none;">
+                <div class="options-grid">
+                    <div class="card" style="display: flex; gap: 16px; align-items: center;">
+                        <img id="remove-bg-preview" src="" alt="Selected image" style="max-width: 140px; max-height: 120px; border-radius: 8px; object-fit: contain; background: var(--bg-card-hover); border: 1px solid var(--border-color);" />
+                        <div style="flex: 1;">
+                            <h4 id="remove-bg-name" style="margin-bottom: 4px; word-break: break-all;">image.jpg</h4>
+                            <p id="remove-bg-orig-size" style="color: var(--text-muted); font-size: 13px;">Original size: 0 KB</p>
+                            <p id="remove-bg-dimensions" style="color: var(--text-muted); font-size: 13px;">Dimensions: -</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="margin-bottom: 8px;">Transparent PNG Export</h4>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px;">
+                            Processes on your device to isolate the subject and output a transparent PNG. The model downloads only the first time you run this tool.
+                        </p>
+                        <div id="remove-bg-progress-wrap" style="display:none;">
+                            <small id="remove-bg-progress-label" style="color: var(--text-muted); font-weight: 600;">Loading model...</small>
+                            <div class="inline-progress">
+                                <div id="remove-bg-progress-bar" class="inline-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-footer" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-outline" onclick="resetRemoveBg()">Change Image</button>
+                    <button type="button" id="btn-do-remove-bg" class="btn btn-primary btn-lg" onclick="executeRemoveBg()">
+                        <span class="btn-text">Remove Background &rarr;</span>
+                        <span class="spinner" style="display:none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="remove-bg-result" class="result-card" style="display:none;"></div>
+        </section>
+    </main>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="toast" style="display:none;">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Client-Side Vendor Libraries (Bundled locally for full offline use) -->
+    <script src="./vendor/pdf-lib.min.js"></script>
+    <script src="./vendor/pdf.min.js"></script>
+    <script src="./vendor/jszip.min.js"></script>
+    <script src="./vendor/docx.umd.js"></script>
+
+    <!-- Core App & Shared Helpers -->
+    <script src="./app.js"></script>
+
+    <!-- Modular Client-Side Tools -->
+    <script src="./tools/merger.js"></script>
+    <script src="./tools/splitter.js"></script>
+    <script src="./tools/rotator.js"></script>
+    <script src="./tools/converter.js"></script>
+    <script src="./tools/compressor.js"></script>
+    <script src="./tools/signer.js"></script>
+    <script src="./tools/comparer.js"></script>
+    <script src="./tools/zip_tools.js"></script>
+    <script src="./tools/word_converter.js"></script>
+</body>
+</html>
