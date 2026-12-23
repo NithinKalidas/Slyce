@@ -1,6 +1,6 @@
 // Slyce Offline-First Service Worker
 
-const CACHE_NAME = "slyce-pwa-v2";
+const CACHE_NAME = "slyce-pwa-v4";
 
 const PRECACHE_ASSETS = [
     "./",

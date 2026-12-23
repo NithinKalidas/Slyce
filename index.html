@@ -1254,11 +1254,15 @@
             <div id="edit-workspace" class="tool-workspace editor-workspace-full" style="display:none;">
                 <div class="acrobat-toolbar">
                     <div class="acrobat-tools-group">
-                        <button type="button" class="acrobat-tool-btn active" data-tool="select" onclick="setEditorTool('select')" title="Select / Move Tool">
+                        <button type="button" class="acrobat-tool-btn active" data-tool="select" onclick="setEditorTool('select')" title="Select / Copy Text">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 3-7 7-3L3 3z"></path></svg>
                             <span>Select</span>
                         </button>
-                        <button type="button" class="acrobat-tool-btn" data-tool="text" onclick="setEditorTool('text')" title="Add / Edit Text">
+                        <button type="button" class="acrobat-tool-btn" data-tool="edit-text" onclick="setEditorTool('edit-text')" title="Click Existing Text to Edit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path><path d="M15 5l4 4"></path></svg>
+                            <span>Edit Text</span>
+                        </button>
+                        <button type="button" class="acrobat-tool-btn" data-tool="text" onclick="setEditorTool('text')" title="Add Text Box">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
                             <span>Add Text</span>
                         </button>
@@ -1298,7 +1302,8 @@
                     </div>
 
                     <div class="acrobat-actions-group">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="undoEditorAction()" title="Undo last edit">Undo</button>
+                        <button type="button" id="btn-editor-undo" class="btn btn-outline btn-sm" onclick="undoEditorAction()" title="Undo (Ctrl+Z)" disabled>↩ Undo</button>
+                        <button type="button" id="btn-editor-redo" class="btn btn-outline btn-sm" onclick="redoEditorAction()" title="Redo (Ctrl+Y)" disabled>↪ Redo</button>
                         <button type="button" class="btn btn-outline btn-sm" onclick="deleteSelectedEditorItem()" title="Delete selected object">Delete</button>
                         <button type="button" id="btn-save-editor" class="btn btn-primary btn-sm" onclick="saveEditorEdits()">
                             <span class="btn-text">Save Edited PDF &rarr;</span>
@@ -1353,6 +1358,8 @@
                     <div class="editor-page-wrapper" id="editor-page-wrapper">
                         <img id="editor-bg-image" class="editor-bg-image" alt="PDF Page">
                         <canvas id="editor-canvas" class="editor-canvas-layer"></canvas>
+                        <div id="editor-text-layer" class="textLayer editor-text-layer"></div>
+                        <div id="editor-hitboxes-layer" class="editor-hitboxes-layer hitboxes-disabled"></div>
                         <div id="editor-dom-layer" class="editor-dom-layer"></div>
                     </div>
                 </div>

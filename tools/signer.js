@@ -1081,6 +1081,12 @@ let editDrawStartX = 0;
 let editDrawStartY = 0;
 let editCurrentPath = [];
 let editorListenersBound = false;
+let editorTextLayerTask = null;
+let editorUndoStacks = {};
+let editorRedoStacks = {};
+let editorTextHitboxes = [];
+let activeInlineEditor = null;
+const EDITOR_MAX_HISTORY = 50;
 
 let sigPadCanvas = null;
 let sigPadCtx = null;
@@ -1109,8 +1115,12 @@ async function handleEditPdfFile(file) {
         editorTotalPages = editPdfJsDoc.numPages;
         editorCurrentPageIndex = 0;
         editorEdits = [];
+        editorUndoStacks = {};
+        editorRedoStacks = {};
+        editorTextHitboxes = [];
         editorSelectedId = null;
         editorZoom = 1.0;
+        closeInlineTextEditor();
 
         document.getElementById("edit-dropzone").style.display = "none";
         document.getElementById("edit-workspace").style.display = "block";
@@ -1119,8 +1129,10 @@ async function handleEditPdfFile(file) {
         if (!editorListenersBound) {
             initEditorCanvasListeners();
             initSignaturePad();
+            initEditorKeyboardShortcuts();
             editorListenersBound = true;
         }
+        updateUndoRedoButtons();
         await loadEditorPage(0);
     } catch (err) {
         showToast("Error: " + err.message, true);
@@ -1152,10 +1164,313 @@ async function loadEditorPage(pageIndex) {
         canvas.width = rendered.pixelWidth;
         canvas.height = rendered.pixelHeight;
 
+        closeInlineTextEditor();
+        await renderEditorTextLayer(editorCurrentPageIndex + 1, 1.5);
+        syncEditorTextLayerInteraction();
+        updateUndoRedoButtons();
+
         redrawCanvasEdits();
         renderDomEdits();
     } catch (err) {
         showToast("Failed to load page: " + err.message, true);
+    }
+}
+
+async function renderEditorTextLayer(pageNumber1Based, scale = 1.5) {
+    const textLayerEl = document.getElementById("editor-text-layer");
+    if (!textLayerEl || !editPdfJsDoc || !window.pdfjsLib || typeof window.pdfjsLib.renderTextLayer !== "function") {
+        return;
+    }
+
+    if (editorTextLayerTask && typeof editorTextLayerTask.cancel === "function") {
+        try {
+            editorTextLayerTask.cancel();
+        } catch (_) {}
+        editorTextLayerTask = null;
+    }
+
+    textLayerEl.innerHTML = "";
+    const page = await editPdfJsDoc.getPage(pageNumber1Based);
+    const viewport = page.getViewport({ scale });
+    textLayerEl.style.setProperty("--scale-factor", String(viewport.scale));
+
+    const textContent = await page.getTextContent();
+    buildEditorTextHitboxes(textContent, viewport, pageNumber1Based - 1);
+
+    const task = window.pdfjsLib.renderTextLayer({
+        textContentSource: textContent,
+        container: textLayerEl,
+        viewport
+    });
+    editorTextLayerTask = task;
+
+    try {
+        await task.promise;
+    } catch (err) {
+        // Ignore cancellation errors when switching pages quickly
+        if (err && err.name !== "RenderingCancelledException") {
+            console.warn("Text layer render warning:", err.message);
+        }
+    } finally {
+        if (editorTextLayerTask === task) {
+            editorTextLayerTask = null;
+        }
+    }
+}
+
+function detectPdfFontMeta(fontName, styles) {
+    const style = (styles && fontName && styles[fontName]) || {};
+    const combined = `${fontName || ""} ${style.fontFamily || ""}`;
+    let font = "helv";
+    if (/courier|mono|consolas/i.test(combined)) font = "courier";
+    else if (/\bserif\b|times|georgia|garamond/i.test(combined) && !/sans-serif/i.test(combined)) font = "times";
+    const bold = /bold|black|heavy|semibold/i.test(combined);
+    const italic = /italic|oblique/i.test(combined);
+    return { font, bold, italic };
+}
+
+function buildEditorTextHitboxes(textContent, viewport, pageIndex) {
+    const layer = document.getElementById("editor-hitboxes-layer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    editorTextHitboxes = [];
+
+    const items = (textContent && textContent.items) || [];
+    const styles = (textContent && textContent.styles) || {};
+    const pad = 2;
+    const canvasW = Math.max(1, Math.floor(viewport.width));
+    const canvasH = Math.max(1, Math.floor(viewport.height));
+
+    items.forEach((item, idx) => {
+        const str = item && typeof item.str === "string" ? item.str : "";
+        if (!str.trim()) return;
+
+        const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const fontHeight = Math.max(
+            6,
+            Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || Math.abs((item.height || 10) * viewport.scale)
+        );
+        const baselineX = tx[4];
+        const baselineY = tx[5];
+        const rawW = Math.max(10, (item.width || str.length * fontHeight * 0.45) * viewport.scale);
+
+        const boxX = Math.max(0, baselineX - pad);
+        const boxY = Math.max(0, baselineY - fontHeight - pad);
+        const boxW = Math.min(canvasW - boxX, rawW + pad * 2);
+        const boxH = Math.min(canvasH - boxY, fontHeight * 1.24 + pad * 2);
+
+        const { font, bold, italic } = detectPdfFontMeta(item.fontName, styles);
+        const sourceKey = `p${pageIndex}_i${idx}_${Math.round(baselineX)}_${Math.round(baselineY)}`;
+
+        const hitbox = {
+            sourceKey,
+            pageIndex,
+            originalText: str,
+            baselineX,
+            baselineY,
+            fontSize: fontHeight,
+            font,
+            bold,
+            italic,
+            boxX,
+            boxY,
+            boxW,
+            boxH,
+            canvasWidth: canvasW,
+            canvasHeight: canvasH
+        };
+        editorTextHitboxes.push(hitbox);
+
+        const el = document.createElement("div");
+        el.className = "editor-text-hitbox";
+        el.dataset.sourceKey = sourceKey;
+        el.style.left = `${boxX}px`;
+        el.style.top = `${boxY}px`;
+        el.style.width = `${boxW}px`;
+        el.style.height = `${boxH}px`;
+        el.title = "Click to edit text";
+        el.addEventListener("click", (e) => {
+            if (editorCurrentTool !== "edit-text") return;
+            e.preventDefault();
+            e.stopPropagation();
+            openInlineTextEditor(hitbox);
+        });
+        layer.appendChild(el);
+    });
+}
+
+function getCssFontFamilyForPdf(fontKey) {
+    if (fontKey === "times") return "'Times New Roman', Times, serif";
+    if (fontKey === "courier") return "'Courier New', Courier, monospace";
+    return "Helvetica, Arial, sans-serif";
+}
+
+function closeInlineTextEditor() {
+    if (activeInlineEditor && activeInlineEditor.el && activeInlineEditor.el.parentNode) {
+        activeInlineEditor.el.parentNode.removeChild(activeInlineEditor.el);
+    }
+    if (activeInlineEditor && activeInlineEditor.outsideHandler) {
+        document.removeEventListener("pointerdown", activeInlineEditor.outsideHandler, true);
+    }
+    activeInlineEditor = null;
+}
+
+function openInlineTextEditor(hitbox) {
+    closeInlineTextEditor();
+    const wrapper = document.getElementById("editor-page-wrapper");
+    if (!wrapper) return;
+
+    const existing = editorEdits.find(
+        (e) => e.page_index === hitbox.pageIndex && e.type === "replace_text" && e.source_key === hitbox.sourceKey
+    );
+    const initialText = existing ? existing.text : hitbox.originalText;
+
+    const box = document.createElement("div");
+    box.className = "editor-inline-editor";
+    box.style.left = `${Math.max(0, Math.min(hitbox.boxX, hitbox.canvasWidth - 180))}px`;
+    box.style.top = `${Math.max(0, hitbox.boxY - 4)}px`;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "editor-inline-input";
+    input.value = initialText;
+    input.style.fontSize = `${Math.max(11, Math.min(28, hitbox.fontSize))}px`;
+    input.style.fontFamily = getCssFontFamilyForPdf(hitbox.font);
+    input.style.fontWeight = hitbox.bold ? "700" : "400";
+    input.style.fontStyle = hitbox.italic ? "italic" : "normal";
+    input.style.width = `${Math.max(140, Math.min(hitbox.canvasWidth - 140, hitbox.boxW + 24))}px`;
+
+    const actions = document.createElement("span");
+    actions.className = "editor-inline-actions";
+
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "editor-inline-btn editor-inline-btn-apply";
+    applyBtn.textContent = "Apply";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "editor-inline-btn";
+    cancelBtn.textContent = "Cancel";
+
+    actions.appendChild(applyBtn);
+    actions.appendChild(cancelBtn);
+    box.appendChild(input);
+    box.appendChild(actions);
+    wrapper.appendChild(box);
+
+    let finished = false;
+    const commit = () => {
+        if (finished) return;
+        finished = true;
+        const newText = input.value;
+        closeInlineTextEditor();
+
+        // No change made
+        if (newText === initialText) return;
+
+        pushEditorUndoSnapshot(hitbox.pageIndex);
+
+        const replacementEntry = {
+            id: existing ? existing.id : `replace_${Date.now()}`,
+            page_index: hitbox.pageIndex,
+            type: "replace_text",
+            source_key: hitbox.sourceKey,
+            whiteout: {
+                x: hitbox.boxX,
+                y: hitbox.boxY,
+                width: hitbox.boxW,
+                height: hitbox.boxH
+            },
+            text: newText,
+            baseline_x: hitbox.baselineX,
+            baseline_y: hitbox.baselineY,
+            fontsize: hitbox.fontSize,
+            font: hitbox.font,
+            bold: hitbox.bold,
+            italic: hitbox.italic,
+            color: editorTextStyle.color || "#000000",
+            canvas_width: hitbox.canvasWidth,
+            canvas_height: hitbox.canvasHeight
+        };
+
+        if (existing) {
+            const idx = editorEdits.findIndex((e) => e.id === existing.id);
+            if (idx !== -1) editorEdits[idx] = replacementEntry;
+        } else {
+            editorEdits.push(replacementEntry);
+        }
+
+        redrawCanvasEdits();
+        renderDomEdits();
+        showToast("Text updated.");
+    };
+
+    const cancel = () => {
+        if (finished) return;
+        finished = true;
+        closeInlineTextEditor();
+    };
+
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+        }
+    });
+
+    applyBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        commit();
+    });
+    cancelBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cancel();
+    });
+
+    const outsideHandler = (e) => {
+        if (!box.contains(e.target)) {
+            commit();
+        }
+    };
+    activeInlineEditor = { el: box, outsideHandler };
+    setTimeout(() => {
+        if (activeInlineEditor && activeInlineEditor.outsideHandler === outsideHandler) {
+            document.addEventListener("pointerdown", outsideHandler, true);
+        }
+    }, 0);
+
+    input.focus();
+    input.select();
+}
+
+function syncEditorTextLayerInteraction() {
+    const textLayerEl = document.getElementById("editor-text-layer");
+    const hitboxesEl = document.getElementById("editor-hitboxes-layer");
+    const isSelectMode = editorCurrentTool === "select";
+    const isEditTextMode = editorCurrentTool === "edit-text";
+
+    if (textLayerEl) {
+        textLayerEl.classList.toggle("text-layer-disabled", !isSelectMode);
+        if (!isSelectMode && window.getSelection) {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && textLayerEl.contains(sel.anchorNode)) {
+                sel.removeAllRanges();
+            }
+        }
+    }
+
+    if (hitboxesEl) {
+        hitboxesEl.classList.toggle("hitboxes-disabled", !isEditTextMode);
+    }
+
+    if (!isEditTextMode) {
+        closeInlineTextEditor();
     }
 }
 
@@ -1166,8 +1481,100 @@ function setEditorTool(toolName) {
     });
     const canvas = document.getElementById("editor-canvas");
     if (toolName === "select") canvas.style.cursor = "default";
-    else if (toolName === "text") canvas.style.cursor = "text";
+    else if (toolName === "text" || toolName === "edit-text") canvas.style.cursor = "text";
     else canvas.style.cursor = "crosshair";
+    syncEditorTextLayerInteraction();
+}
+
+// ==========================================
+// PER-PAGE UNDO / REDO HISTORY
+// ==========================================
+function cloneEditorEntries(list) {
+    return JSON.parse(JSON.stringify(list || []));
+}
+
+function pushEditorUndoSnapshot(pageIndex = editorCurrentPageIndex) {
+    if (!editorUndoStacks[pageIndex]) editorUndoStacks[pageIndex] = [];
+    const currentPageEdits = editorEdits.filter((e) => e.page_index === pageIndex);
+    editorUndoStacks[pageIndex].push(cloneEditorEntries(currentPageEdits));
+    if (editorUndoStacks[pageIndex].length > EDITOR_MAX_HISTORY) {
+        editorUndoStacks[pageIndex].shift();
+    }
+    editorRedoStacks[pageIndex] = [];
+    updateUndoRedoButtons();
+}
+
+function applyPageEditsSnapshot(pageIndex, snapshot) {
+    editorEdits = editorEdits.filter((e) => e.page_index !== pageIndex).concat(cloneEditorEntries(snapshot));
+    if (editorSelectedId && !editorEdits.some((e) => e.id === editorSelectedId)) {
+        editorSelectedId = null;
+    }
+    redrawCanvasEdits();
+    renderDomEdits();
+    updateUndoRedoButtons();
+}
+
+function updateUndoRedoButtons() {
+    const undoBtn = document.getElementById("btn-editor-undo");
+    const redoBtn = document.getElementById("btn-editor-redo");
+    const undoStack = editorUndoStacks[editorCurrentPageIndex] || [];
+    const redoStack = editorRedoStacks[editorCurrentPageIndex] || [];
+    if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+    if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+}
+
+function undoEditorAction() {
+    const undoStack = editorUndoStacks[editorCurrentPageIndex];
+    if (!undoStack || undoStack.length === 0) return;
+
+    closeInlineTextEditor();
+    if (!editorRedoStacks[editorCurrentPageIndex]) editorRedoStacks[editorCurrentPageIndex] = [];
+    const currentSnapshot = cloneEditorEntries(editorEdits.filter((e) => e.page_index === editorCurrentPageIndex));
+    editorRedoStacks[editorCurrentPageIndex].push(currentSnapshot);
+
+    const prevSnapshot = undoStack.pop();
+    applyPageEditsSnapshot(editorCurrentPageIndex, prevSnapshot);
+    showToast("Undone");
+}
+
+function redoEditorAction() {
+    const redoStack = editorRedoStacks[editorCurrentPageIndex];
+    if (!redoStack || redoStack.length === 0) return;
+
+    closeInlineTextEditor();
+    if (!editorUndoStacks[editorCurrentPageIndex]) editorUndoStacks[editorCurrentPageIndex] = [];
+    const currentSnapshot = cloneEditorEntries(editorEdits.filter((e) => e.page_index === editorCurrentPageIndex));
+    editorUndoStacks[editorCurrentPageIndex].push(currentSnapshot);
+
+    const nextSnapshot = redoStack.pop();
+    applyPageEditsSnapshot(editorCurrentPageIndex, nextSnapshot);
+    showToast("Redone");
+}
+
+function initEditorKeyboardShortcuts() {
+    document.addEventListener("keydown", (e) => {
+        const editView = document.getElementById("view-edit");
+        if (!editView || !editView.classList.contains("active")) return;
+
+        const target = e.target;
+        const isTyping = target && (
+            target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable
+        );
+        if (isTyping) return;
+
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const key = (e.key || "").toLowerCase();
+        if (key === "z" && !e.shiftKey) {
+            e.preventDefault();
+            undoEditorAction();
+        } else if ((key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey)) {
+            e.preventDefault();
+            redoEditorAction();
+        }
+    });
 }
 
 function updateSelectedTextProp(prop, val) {
@@ -1175,6 +1582,7 @@ function updateSelectedTextProp(prop, val) {
     if (editorSelectedId) {
         const item = editorEdits.find((e) => e.id === editorSelectedId);
         if (item && item.type === "text") {
+            pushEditorUndoSnapshot(item.page_index);
             item[prop] = editorTextStyle[prop];
             renderDomEdits();
         }
@@ -1188,6 +1596,7 @@ function toggleSelectedTextFormat(format) {
     if (editorSelectedId) {
         const item = editorEdits.find((e) => e.id === editorSelectedId);
         if (item && item.type === "text") {
+            pushEditorUndoSnapshot(item.page_index);
             item[format] = editorTextStyle[format];
             renderDomEdits();
         }
@@ -1199,6 +1608,7 @@ function updateSelectedColor(hex) {
     if (editorSelectedId) {
         const item = editorEdits.find((e) => e.id === editorSelectedId);
         if (item) {
+            pushEditorUndoSnapshot(item.page_index);
             item.color = hex;
             if (item.type === "text") renderDomEdits();
             else redrawCanvasEdits();
@@ -1211,6 +1621,7 @@ function updateSelectedStrokeWidth(val) {
     if (editorSelectedId) {
         const item = editorEdits.find((e) => e.id === editorSelectedId);
         if (item) {
+            pushEditorUndoSnapshot(item.page_index);
             item.width = editorTextStyle.strokeWidth;
             redrawCanvasEdits();
         }
@@ -1311,6 +1722,7 @@ function initEditorCanvasListeners() {
         const ch = canvas.height;
 
         if (editorCurrentTool === "pen" && editCurrentPath.length > 1) {
+            pushEditorUndoSnapshot(editorCurrentPageIndex);
             editorEdits.push({
                 id: `edit_${Date.now()}`,
                 page_index: editorCurrentPageIndex,
@@ -1328,6 +1740,7 @@ function initEditorCanvasListeners() {
             const w = Math.abs(lastX - editDrawStartX);
             const h = Math.abs(lastY - editDrawStartY);
             if (w > 5 && h > 5) {
+                pushEditorUndoSnapshot(editorCurrentPageIndex);
                 editorEdits.push({
                     id: `edit_${Date.now()}`,
                     page_index: editorCurrentPageIndex,
@@ -1344,6 +1757,7 @@ function initEditorCanvasListeners() {
                 });
             }
         } else if (editorCurrentTool === "line" && Math.hypot(lastX - editDrawStartX, lastY - editDrawStartY) > 5) {
+            pushEditorUndoSnapshot(editorCurrentPageIndex);
             editorEdits.push({
                 id: `edit_${Date.now()}`,
                 page_index: editorCurrentPageIndex,
@@ -1367,6 +1781,7 @@ function initEditorCanvasListeners() {
 
 function spawnTextBox(x, y, text = "Type text here...") {
     const canvas = document.getElementById("editor-canvas");
+    pushEditorUndoSnapshot(editorCurrentPageIndex);
     const editId = `text_${Date.now()}`;
     editorEdits.push({
         id: editId,
@@ -1420,7 +1835,13 @@ function renderDomEdits() {
             div.style.fontFamily = item.font === "times" ? "Times New Roman, serif" : (item.font === "courier" ? "Courier, monospace" : "Helvetica, sans-serif");
             div.textContent = item.text;
 
+            let textEditSnapshotted = false;
+            div.onfocus = () => { textEditSnapshotted = false; };
             div.oninput = () => {
+                if (!textEditSnapshotted) {
+                    pushEditorUndoSnapshot(item.page_index);
+                    textEditSnapshotted = true;
+                }
                 item.text = div.textContent;
                 item.width = div.offsetWidth;
                 item.height = div.offsetHeight;
@@ -1433,10 +1854,18 @@ function renderDomEdits() {
                 const startY = e.clientY;
                 const origL = item.x;
                 const origT = item.y;
+                let moved = false;
 
                 const onMove = (ev) => {
-                    item.x = Math.max(0, origL + (ev.clientX - startX) / editorZoom);
-                    item.y = Math.max(0, origT + (ev.clientY - startY) / editorZoom);
+                    const dx = (ev.clientX - startX) / editorZoom;
+                    const dy = (ev.clientY - startY) / editorZoom;
+                    if (!moved && Math.hypot(dx, dy) > 2) {
+                        pushEditorUndoSnapshot(item.page_index);
+                        moved = true;
+                    }
+                    if (!moved) return;
+                    item.x = Math.max(0, origL + dx);
+                    item.y = Math.max(0, origT + dy);
                     div.style.left = `${item.x}px`;
                     div.style.top = `${item.y}px`;
                 };
@@ -1466,10 +1895,18 @@ function renderDomEdits() {
                 const startY = e.clientY;
                 const origL = item.x;
                 const origT = item.y;
+                let moved = false;
 
                 const onMove = (ev) => {
-                    item.x = Math.max(0, origL + (ev.clientX - startX) / editorZoom);
-                    item.y = Math.max(0, origT + (ev.clientY - startY) / editorZoom);
+                    const dx = (ev.clientX - startX) / editorZoom;
+                    const dy = (ev.clientY - startY) / editorZoom;
+                    if (!moved && Math.hypot(dx, dy) > 2) {
+                        pushEditorUndoSnapshot(item.page_index);
+                        moved = true;
+                    }
+                    if (!moved) return;
+                    item.x = Math.max(0, origL + dx);
+                    item.y = Math.max(0, origT + dy);
                     div.style.left = `${item.x}px`;
                     div.style.top = `${item.y}px`;
                 };
@@ -1496,6 +1933,18 @@ function redrawCanvasEdits() {
         if (item.type === "whiteout") {
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(item.x, item.y, item.width, item.height);
+        } else if (item.type === "replace_text") {
+            if (item.whiteout) {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(item.whiteout.x, item.whiteout.y, item.whiteout.width, item.whiteout.height);
+            }
+            if (item.text) {
+                const fontStyle = `${item.italic ? "italic " : ""}${item.bold ? "bold " : ""}${item.fontsize || 14}px ${getCssFontFamilyForPdf(item.font)}`;
+                ctx.font = fontStyle;
+                ctx.fillStyle = item.color || "#000000";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(item.text, item.baseline_x, item.baseline_y);
+            }
         } else if (item.type === "redact") {
             ctx.fillStyle = "#000000";
             ctx.fillRect(item.x, item.y, item.width, item.height);
@@ -1547,18 +1996,6 @@ function resetEditorZoom() {
     document.getElementById("editor-zoom-level").textContent = "100%";
 }
 
-function undoEditorAction() {
-    for (let i = editorEdits.length - 1; i >= 0; i--) {
-        if (editorEdits[i].page_index === editorCurrentPageIndex) {
-            editorEdits.splice(i, 1);
-            break;
-        }
-    }
-    redrawCanvasEdits();
-    renderDomEdits();
-    showToast("Undone last edit");
-}
-
 function deleteSelectedEditorItem() {
     if (!editorSelectedId) {
         showToast("Click an item first to select it.", true);
@@ -1566,6 +2003,7 @@ function deleteSelectedEditorItem() {
     }
     const idx = editorEdits.findIndex((e) => e.id === editorSelectedId);
     if (idx !== -1) {
+        pushEditorUndoSnapshot(editorEdits[idx].page_index);
         editorEdits.splice(idx, 1);
         editorSelectedId = null;
         redrawCanvasEdits();
@@ -1581,6 +2019,7 @@ function handleEditorImageUpload(file) {
     }
     readFileAsDataURL(file).then((dataUrl) => {
         const canvas = document.getElementById("editor-canvas");
+        pushEditorUndoSnapshot(editorCurrentPageIndex);
         const editId = `img_${Date.now()}`;
         editorEdits.push({
             id: editId,
@@ -1655,6 +2094,7 @@ function applySignatureToPage() {
     if (!sigPadCanvas) return;
     const dataUrl = sigPadCanvas.toDataURL("image/png");
     const canvas = document.getElementById("editor-canvas");
+    pushEditorUndoSnapshot(editorCurrentPageIndex);
     const editId = `sig_${Date.now()}`;
     editorEdits.push({
         id: editId,
@@ -1675,14 +2115,29 @@ function applySignatureToPage() {
 }
 
 function resetEditor() {
+    closeInlineTextEditor();
+    if (editorTextLayerTask && typeof editorTextLayerTask.cancel === "function") {
+        try {
+            editorTextLayerTask.cancel();
+        } catch (_) {}
+        editorTextLayerTask = null;
+    }
+    const textLayerEl = document.getElementById("editor-text-layer");
+    if (textLayerEl) textLayerEl.innerHTML = "";
+    const hitboxesEl = document.getElementById("editor-hitboxes-layer");
+    if (hitboxesEl) hitboxesEl.innerHTML = "";
     if (editPdfJsDoc) {
         editPdfJsDoc.destroy();
         editPdfJsDoc = null;
     }
     editCurrentFile = null;
     editorEdits = [];
+    editorUndoStacks = {};
+    editorRedoStacks = {};
+    editorTextHitboxes = [];
     editorSelectedId = null;
     editOutputBlob = null;
+    updateUndoRedoButtons();
     document.getElementById("edit-workspace").style.display = "none";
     document.getElementById("edit-dropzone").style.display = "block";
     document.getElementById("edit-result").style.display = "none";
@@ -1737,6 +2192,30 @@ async function saveEditorEdits() {
                     height: edit.height * sy,
                     color: fill
                 });
+            } else if (edit.type === "replace_text") {
+                if (edit.whiteout) {
+                    page.drawRectangle({
+                        x: edit.whiteout.x * sx,
+                        y: pageH - (edit.whiteout.y + edit.whiteout.height) * sy,
+                        width: edit.whiteout.width * sx,
+                        height: edit.whiteout.height * sy,
+                        color: rgb(1, 1, 1)
+                    });
+                }
+                if (edit.text) {
+                    const col = hexToRgb01(edit.color || "#000000");
+                    const suffix = (edit.bold ? "B" : "") + (edit.italic ? "I" : "");
+                    const fKey = `${edit.font || "helv"}${suffix}`;
+                    const fontObj = fonts[fKey] || fonts.helv;
+                    const fontSize = (edit.fontsize || 14) * sy;
+                    page.drawText(String(edit.text), {
+                        x: edit.baseline_x * sx,
+                        y: pageH - edit.baseline_y * sy,
+                        size: fontSize,
+                        font: fontObj,
+                        color: rgb(col.r, col.g, col.b)
+                    });
+                }
             } else if (edit.type === "highlight") {
                 page.drawRectangle({
                     x: edit.x * sx,

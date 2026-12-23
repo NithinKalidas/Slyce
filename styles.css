@@ -709,6 +709,60 @@ body.theme-dark .editor-viewport-container {
     z-index: 10;
 }
 
+/* PDF.js Selectable Text Layer Overlay */
+.editor-text-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 15;
+    line-height: 1;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+}
+
+.editor-text-layer.text-layer-disabled {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+}
+
+.editor-text-layer span,
+.editor-text-layer br {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+}
+
+.editor-text-layer ::selection {
+    background: rgba(99, 102, 241, 0.28);
+    color: transparent;
+}
+
+.editor-text-layer ::-moz-selection {
+    background: rgba(99, 102, 241, 0.28);
+    color: transparent;
+}
+
+.editor-text-layer .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: -1;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 .editor-dom-layer {
     position: absolute;
     top: 0;
@@ -716,6 +770,99 @@ body.theme-dark .editor-viewport-container {
     width: 100%;
     height: 100%;
     z-index: 20;
+    pointer-events: none;
+}
+
+/* Click-to-Edit Existing PDF Text Hitboxes Overlay */
+.editor-hitboxes-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 18;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.editor-hitboxes-layer.hitboxes-disabled {
+    pointer-events: none;
+}
+
+.editor-text-hitbox {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed transparent;
+    border-radius: 3px;
+    background: transparent;
+    cursor: text;
+    pointer-events: auto;
+    touch-action: manipulation;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.editor-hitboxes-layer:not(.hitboxes-disabled) .editor-text-hitbox:hover,
+.editor-hitboxes-layer:not(.hitboxes-disabled) .editor-text-hitbox:active {
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+/* Floating Inline Editor over Clicked PDF Text */
+.editor-inline-editor {
+    position: absolute;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px;
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--primary);
+    border-radius: 6px;
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+    max-width: calc(100% - 8px);
+}
+
+.editor-inline-input {
+    border: none;
+    outline: none;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    min-width: 120px;
+    max-width: 65vw;
+    line-height: 1.25;
+}
+
+.editor-inline-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.editor-inline-btn {
+    border: 1px solid var(--border-color);
+    background: var(--bg-card-hover);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.editor-inline-btn-apply {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.acrobat-actions-group .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
     pointer-events: none;
 }
 
